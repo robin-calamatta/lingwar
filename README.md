@@ -10,6 +10,7 @@ A mobile-first app people install from the browser onto their phone's home scree
 |---|---|
 | `public/index.html` | The whole app: lessons, battles, leagues, accounts, friends, tour, admin panel |
 | `public/sw.js` | Offline support and automatic updates |
+| `public/audio/` | Pronunciation recordings for every word and sentence (about 7 MB) |
 | `public/version.json` | Version stamp the app checks to know when an update is out |
 | `public/manifest.webmanifest` + icons | Makes it installable as a phone app |
 | `public/firebase-config.js` | Leave as is on Firebase Hosting (it configures itself) |
@@ -61,6 +62,21 @@ What you can do there:
   - To also free up their email address, delete them in **Firebase Console → Authentication → Users**. Removing sign-in accounts needs a server, which the free plan doesn't include.
 
 The admin email is written into `firestore.rules`, so the server enforces it. To change it, edit both `firestore.rules` and the `ADMIN_EMAIL` line in `public/index.html`, then deploy.
+
+## Pronunciation audio
+
+Every word and sentence can be tapped to hear it.
+- **Which voice plays:** the phone's built-in voice where it has one (usually Spanish, French, German, Italian, Portuguese and English). Otherwise, the recordings in `public/audio/` play. Maltese always uses the recordings, because phones don't include a Maltese voice.
+- **Offline:** each course's recordings download quietly in the background, so they also play offline.
+- **Choosing the voice:** players can pick **Phone's voice** or **Lingwar recordings** in *Settings → Pronunciation voice*.
+
+If you add or change words, regenerate the recordings and redeploy:
+```bash
+pip install espeakng-loader      # once
+python scripts/generate-audio.py # needs ffmpeg installed
+firebase deploy
+```
+The recordings come from the free, offline espeak-ng engine, so they sound robotic. For more natural audio, especially Maltese, you could later record a native speaker or generate them with a neural voice service. The app only needs one `.mp3` per word, so swapping them in is easy.
 
 ## Guided tour
 
