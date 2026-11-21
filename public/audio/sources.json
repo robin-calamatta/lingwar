@@ -1,0 +1,39 @@
+{
+ "voices": {
+  "es": {
+   "model": "tts_models/es/css10/vits",
+   "name": "CSS10 Spanish (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  },
+  "fr": {
+   "model": "tts_models/fr/css10/vits",
+   "name": "CSS10 French (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  },
+  "de": {
+   "model": "tts_models/de/thorsten/vits",
+   "name": "Thorsten German voice (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  },
+  "it": {
+   "model": "tts_models/it/mai_female/vits",
+   "name": "M-AILABS Italian female (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  },
+  "pt": {
+   "model": "tts_models/pt/cv/vits",
+   "name": "Common Voice Portuguese (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  },
+  "mt": {
+   "model": "tts_models/mt/cv/vits",
+   "name": "Common Voice Maltese (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  },
+  "en": {
+   "model": "tts_models/en/ljspeech/vits",
+   "name": "LJSpeech English (VITS)",
+   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+  }
+ }
+}

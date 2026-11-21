@@ -10,7 +10,7 @@ A mobile-first app people install from the browser onto their phone's home scree
 |---|---|
 | `public/index.html` | The whole app: lessons, battles, leagues, accounts, friends, tour, admin panel |
 | `public/sw.js` | Offline support and automatic updates |
-| `public/audio/` | Pronunciation recordings for every word and sentence (about 7 MB) |
+| `public/audio/` | Pronunciation recordings for every word and sentence (about 13 MB) |
 | `public/version.json` | Version stamp the app checks to know when an update is out |
 | `public/manifest.webmanifest` + icons | Makes it installable as a phone app |
 | `public/firebase-config.js` | Leave as is on Firebase Hosting (it configures itself) |
@@ -65,18 +65,19 @@ The admin email is written into `firestore.rules`, so the server enforces it. To
 
 ## Pronunciation audio
 
-Every word and sentence can be tapped to hear it.
-- **Which voice plays:** the phone's built-in voice where it has one (usually Spanish, French, German, Italian, Portuguese and English). Otherwise, the recordings in `public/audio/` play. Maltese always uses the recordings, because phones don't include a Maltese voice.
-- **Offline:** each course's recordings download quietly in the background, so they also play offline.
-- **Choosing the voice:** players can pick **Phone's voice** or **Lingwar recordings** in *Settings → Pronunciation voice*.
+Every word and sentence can be tapped to hear it. The recordings in `public/audio/` are already made and included, so normally there's nothing to do.
 
-If you add or change words, regenerate the recordings and redeploy:
-```bash
-pip install espeakng-loader      # once
-python scripts/generate-audio.py # needs ffmpeg installed
-firebase deploy
+They come from free, open-source **Coqui TTS** neural voice models that run on your own computer. There's no account, no API key and no cost. Maltese uses a model trained on real Maltese speakers from Mozilla Common Voice. The voices are listed in the app under *Settings → Audio credits*.
+
+### Regenerating after you add words
+```powershell
+pip install "coqui-tts[codec,languages]" espeakng-loader soundfile numpy
+python scripts/generate-voices.py          # all languages, a few minutes
+python scripts/generate-voices.py mt fr    # or just some
 ```
-The recordings come from the free, offline espeak-ng engine, so they sound robotic. For more natural audio, especially Maltese, you could later record a native speaker or generate them with a neural voice service. The app only needs one `.mp3` per word, so swapping them in is easy.
+German and English also need an `espeak-ng` program on PATH. Either install eSpeak NG, or copy `scripts/espeak-ng-shim.py` somewhere on PATH as `espeak-ng`.
+
+*Settings → Pronunciation voice*: **Best available** (the Lingwar recordings), **Phone's voice**, or **Lingwar recordings**.
 
 ## Guided tour
 

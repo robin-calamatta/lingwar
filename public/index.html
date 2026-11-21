@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="description" content="Learn languages. Battle your friends. Become the best.">
-<script>window.LW_FB=true;window.LW_AUDIO=true;window.APP_VERSION="20261121-153443";</script>
+<script>window.LW_FB=true;window.LW_AUDIO=true;window.APP_VERSION="20261121-162124";</script>
 <script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@ nav.tabs button span{font-size:22px;filter:grayscale(.8) brightness(.9)}
 nav.tabs button.on{color:var(--ink)}nav.tabs button.on span{filter:none}
 nav.tabs button.on:after{content:"";width:16px;height:3px;border-radius:2px;background:var(--pri);margin-top:2px}
 nav.tabs button.mid{width:64px;height:64px;margin:-30px auto 0;justify-self:center;border-radius:22px;background:linear-gradient(145deg,var(--pri),#FF8A3C);color:#fff;box-shadow:0 8px 24px #FF5A3C66;transform:rotate(45deg)}
-nav.tabs button.mid span{transform:rotate(-45deg);font-size:28px;filter:none}
+nav.tabs button.mid{justify-content:center;padding:0}nav.tabs button.mid span{transform:rotate(-45deg);font-size:0;line-height:0;filter:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px}nav.tabs button.mid span svg{width:34px;height:34px;display:block}
 nav.tabs button.mid:after{display:none}
 .btn{display:block;width:100%;padding:15px 18px;font-family:Bungee,sans-serif;font-size:16px;letter-spacing:1px;background:linear-gradient(135deg,var(--pri),#FF8A3C);color:#fff;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .08s,filter .1s;text-transform:uppercase}
 .btn:active{transform:scale(.97);filter:brightness(1.15)}
@@ -219,6 +219,8 @@ main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animati
 @keyframes cameoOut{to{transform:translateY(30px) scale(.85);opacity:0}}
 @media (prefers-reduced-motion: reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .wtap{cursor:pointer;border-bottom:2px dotted #ffffff40;padding-bottom:1px}.wtap:active{color:var(--cyan)}
+.flag{width:1.4em;height:.95em;border-radius:.16em;vertical-align:-.1em;box-shadow:0 0 0 1px #0004;display:inline-block;overflow:hidden}
+.lang .fl .flag{width:56px;height:38px;border-radius:7px}
 .logo{font-family:Bungee;font-size:44px;background:linear-gradient(135deg,var(--amber),var(--pri));-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0}
 </style>
 </head>
@@ -280,7 +282,19 @@ const LANGS = {
   s:["Merħba, kif int?","Iva, grazzi.","Le, grazzi.","Jien nixrob l-ilma.","Jien niekol il-ħobż.","Il-kafè huwa sħun.","Il-kelb huwa kbir.","Dan huwa ħija.","Il-qattus huwa żgħir.","Fejn hi l-lukanda?","Id-dar hija kbira.","Fejn hi l-bajja?","Għandi żewġ qtates.","Narak għada!","Il-karozza hija ħamra.","Id-dar hija bajda.","Il-qattus huwa iswed.","Naqra ktieb.","Nikteb ittra.","Immur l-iskola.","L-għajn hija blu.","Xagħri iswed.","L-imnieħer huwa żgħir.","Is-sema huwa blu.","Il-baħar huwa kbir.","Ix-xemx hija safra.","Il-kont, jekk jogħġbok.","Irrid tiġieġ u ross.","Is-soppa hija sħuna.","Is-sodda hija kbira.","Il-kċina hija żgħira.","Fejn hi ċ-ċavetta?","Illum it-Tnejn.","Narak il-Ġimgħa!"]},
  en:{name:"English",sub:"for Spanish speakers",flag:"🇬🇧",tts:"en",chars:"",art:/^(the)\s+/,base:"es",w:EN.join("|"),s:SENT_EN}
 };
+/* Flags are drawn as SVG: Windows can't display flag emoji. */
+const FLAG_SVG={
+ es:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+ fr:'<rect width="10" height="20" fill="#002654"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+ de:'<rect width="30" height="7" fill="#000"/><rect y="6.6" width="30" height="7" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
+ it:'<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+ pt:'<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.5 L27.5 10 L15 17.5 L2.5 10Z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.6 9.2 Q15 7.6 19.4 10.6" stroke="#fff" stroke-width=".9" fill="none"/>',
+ mt:'<rect width="15" height="20" fill="#fff"/><rect x="15" width="15" height="20" fill="#CF142B"/><path d="M4 2.2h1.6v1.6h1.6v1.6H5.6v1.6H4V5.4H2.4V3.8H4z" fill="#A7A9AC" stroke="#C8102E" stroke-width=".3"/>',
+ en:'<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.4"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/>'
+};
+function flagSvg(k){return `<svg class="flag" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${FLAG_SVG[k]||""}</svg>`}
 const COURSE_ORDER = ["es","fr","de","it","pt","mt","en"];
+for(const k in LANGS)LANGS[k].flag=flagSvg(k);
 const UNITS = [
  {t:"Battle Cry",d:"Greetings & basics",w:[0,1,2,3,4,5,6,7],s:[0,1,2]},
  {t:"Supply Lines",d:"Food & drink",w:[8,9,10,11,12,13,14,15],s:[3,4,5]},
@@ -426,20 +440,22 @@ function cs(k=S.course){if(!S.courses[k])S.courses[k]={prog:0,str:{}};return S.c
 /* Sound effects are rendered once into audio buffers (smooth fade in/out) and played back through a
    limiter. Live oscillators with hard edges are what made phones crackle. */
 const SND={ctx:null,out:null,buf:{},last:{}};
-const SFX_SEQ={ok:[[660,.09,"sine",.25],[990,.18,"sine",.22]],bad:[[233,.14,"triangle",.26],[175,.24,"triangle",.22]],tap:[[640,.045,"sine",.09]],
+const SFX_SEQ={ok:[[660,.09,"sine",.2],[990,.18,"sine",.17]],bad:[[233,.14,"triangle",.2],[175,.24,"triangle",.17]],tap:[[1320,.022,"sine",.025]],
  win:[[523,.1,"triangle",.22],[659,.1,"triangle",.22],[784,.1,"triangle",.22],[1047,.4,"triangle",.24]],lose:[[392,.18,"triangle",.22],[294,.34,"triangle",.2]],
- coin:[[988,.07,"sine",.2],[1319,.24,"sine",.2]],pop:[[523,.06,"sine",.15],[784,.06,"sine",.15],[1047,.14,"sine",.15]],
+ coin:[[988,.07,"sine",.16],[1319,.24,"sine",.15]],pop:[[784,.05,"sine",.06],[1047,.09,"sine",.05]],
  combo:[[784,.06,"triangle",.2],[988,.06,"triangle",.2],[1175,.18,"triangle",.22]],slam:[[130,.3,"sine",.42],[88,.34,"sine",.32]]};
 function audioUnlock(){
  if(!S||!S.settings.sound)return;
  try{
   if(!SND.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   SND.ctx=new AC({latencyHint:"interactive"});
+   SND.ctx=new AC({latencyHint:"playback"});
    const comp=SND.ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.15;
-   SND.out=SND.ctx.createGain();SND.out.gain.value=.75;SND.out.connect(comp);comp.connect(SND.ctx.destination);prerenderSfx()}
+   SND.out=SND.ctx.createGain();SND.out.gain.value=sfxGain();SND.out.connect(comp);comp.connect(SND.ctx.destination);prerenderSfx()}
   if(SND.ctx.state!=="running")SND.ctx.resume().catch(()=>{});
+  if(SND.out)SND.out.gain.value=sfxGain();
  }catch(e){}
 }
+function sfxGain(){const v=S&&S.settings.sfxVol!=null?S.settings.sfxVol:55;return Math.max(0,Math.min(1,v/100))*.9}
 function renderOff(off){return new Promise((res,rej)=>{off.oncomplete=e=>res(e.renderedBuffer);const p=off.startRendering();if(p&&p.then)p.then(res,rej)})}
 async function prerenderSfx(){
  const sr=SND.ctx.sampleRate,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)return;
@@ -466,13 +482,16 @@ try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices()}}catch(e){}
 function voiceFor(code){return VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(code))}
 function hasVoice(k){return !!voiceFor(LANGS[k].tts)}
 const AUDIO_BASE=window.LW_AUDIO?"audio/":null;   // self-hosted build ships recordings for every word & sentence
+let AUDIO_INFO={quality:"robotic",v:""};           // replaced by audio/manifest.json (written by the voice scripts)
+if(AUDIO_BASE){fetch("audio/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j)AUDIO_INFO=j}).catch(()=>{})}
 let AUD=null;
-function audioUrl(text,k){return AUDIO_BASE+k+"/"+hash(normS(text)).toString(36)+".mp3"}
+function audioUrl(text,k){return AUDIO_BASE+k+"/"+hash(normS(text)).toString(36)+".mp3"+(AUDIO_INFO.v?"?v="+AUDIO_INFO.v:"")}
 function canSpeak(k){return hasVoice(k)||!!AUDIO_BASE}
 function speakDevice(text,k){const v=voiceFor(LANGS[k].tts);if(!v)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u);return true}catch(e){return false}}
 function speakFile(text,k){if(!AUDIO_BASE)return false;try{if(!AUD){AUD=new Audio();AUD.preload="auto"}AUD.pause();AUD.src=audioUrl(text,k);AUD.currentTime=0;const p=AUD.play();if(p&&p.catch)p.catch(()=>speakDevice(text,k));return true}catch(e){return false}}
 function speak(text,k){if(!text||!k||!LANGS[k])return;const pref=(S&&S.settings.voice)||"auto";
- if(pref==="lingwar"&&speakFile(text,k))return;
+ const filesFirst=pref==="lingwar"||(pref==="auto"&&AUDIO_INFO.quality==="natural");
+ if(filesFirst&&speakFile(text,k))return;
  if(speakDevice(text,k))return;speakFile(text,k)}
 function wordTaps(sentence,k){return esc(sentence).split(/(\s+)/).map(w=>/\S/.test(w)&&stripP(w)?`<span class="wtap" data-act="speak" data-t="${stripP(w)}" data-k="${k}">${w}</span>`:w).join("")}
 
@@ -902,7 +921,7 @@ function topBar(){
  <button class="chip" data-act="shield-info" aria-label="${S.shields} shields">🛡️<span class="segs">${[...Array(SHIELD_MAX)].map((_,i)=>`<i class="${i<S.shields?"on":""}"></i>`).join("")}</span></button>
  ${!navigator.onLine?`<span class="chip" title="Offline: progress syncs when you reconnect" style="color:#FFB627">📴</span>`:""}${UPDATE_READY?`<button class="chip" data-act="do-update" style="color:#3DDCFF" aria-label="Update ready">⬆️</button>`:""}<button class="chip" data-act="bell">🔔${unread?`<span class="badge">${unread}</span>`:""}</button></div></div>`;
 }
-function tabsBar(){const T=[["learn","🗺️","Map"],["league","🏆","League"],["arena","⚔️","Battle"],["quests","📜","Quests"],["me",S.avatar,"Me"]];return `<nav class="tabs">${T.map(([k,i,n])=>`<button class="${TAB===k?"on":""} ${k==="arena"?"mid":""}" data-act="tab" data-t="${k}" aria-label="${n}"><span>${i}</span>${k==="arena"?"":n}</button>`).join("")}</nav>`}
+function tabsBar(){const T=[["learn","🗺️","Map"],["league","🏆","League"],["arena",'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M6 6 L22 22" stroke="#fff" stroke-width="3.2"/><path d="M26 6 L10 22" stroke="#fff" stroke-width="3.2"/><path d="M18.5 25.5 L25.5 18.5 M6.5 18.5 L13.5 25.5" stroke="#FFE3A3" stroke-width="3"/><path d="M23 23 L27 27 M9 23 L5 27" stroke="#FFE3A3" stroke-width="3.4"/></g></svg>',"Battle"],["quests","📜","Quests"],["me",S.avatar,"Me"]];return `<nav class="tabs">${T.map(([k,i,n])=>`<button class="${TAB===k?"on":""} ${k==="arena"?"mid":""}" data-act="tab" data-t="${k}" aria-label="${n}"><span>${i}</span>${k==="arena"?"":n}</button>`).join("")}</nav>`}
 function goalRing(){const p=Math.min(1,todayXp()/S.goal);const r=24,c=2*Math.PI*r;return `<svg class="ring-goal" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" stroke="#ffffff1a" stroke-width="7" fill="none"/><circle cx="29" cy="29" r="${r}" stroke="${p>=1?"#3DDCFF":"#FFB627"}" stroke-width="7" fill="none" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" stroke-linecap="round" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="13" fill="#F2F0FF">${p>=1?"✓":Math.round(p*100)+"%"}</text></svg>`}
 function viewLearn(){
  const K=S.course,p=cs(K).prog;
@@ -971,7 +990,9 @@ function viewMe(){
   <div class="set"><span>Daily goal</span><select data-chg="goal">${[10,20,30,50].map(g=>`<option value="${g}" ${S.goal===g?"selected":""}>${g} XP · ${{10:"Casual",20:"Regular",30:"Serious",50:"Insane"}[g]}</option>`).join("")}</select></div>
   ${canInstall()?`<div class="set"><span>Install app<br><small class="muted">Phone, tablet or computer</small></span>${isStandalone()?`<span class="pill live">Installed ✓</span>`:`<button class="btn sm teal" data-act="install-app">📲 Install</button>`}</div>`:""}
   <div class="set"><span>App tour</span><button class="btn sm ghost" data-act="tour-replay">▶ Replay</button></div>
-  ${AUDIO_BASE?`<div class="set"><span>Pronunciation voice<br><small class="muted">Maltese always uses Lingwar's recordings</small></span><select data-chg="voice"><option value="auto" ${(S.settings.voice||"auto")==="auto"?"selected":""}>Phone's voice</option><option value="lingwar" ${S.settings.voice==="lingwar"?"selected":""}>Lingwar recordings</option></select></div>`:""}
+  ${AUDIO_BASE?`<div class="set"><span>Pronunciation voice<br><small class="muted">${AUDIO_INFO.quality==="natural"?"Real speakers & natural voices":"Maltese always uses recordings"}</small></span><select data-chg="voice"><option value="auto" ${(S.settings.voice||"auto")==="auto"?"selected":""}>Best available</option><option value="device" ${S.settings.voice==="device"?"selected":""}>Phone's voice</option><option value="lingwar" ${S.settings.voice==="lingwar"?"selected":""}>Lingwar recordings</option></select></div>`:""}
+  ${AUDIO_BASE?`<div class="set"><span>Audio credits<br><small class="muted">Who recorded the words</small></span><button class="btn sm ghost" data-act="credits">View</button></div>`:""}
+  <div class="set"><span>Effects volume</span><input type="range" min="0" max="100" step="5" value="${S.settings.sfxVol!=null?S.settings.sfxVol:55}" data-chg="sfxVol" style="width:140px;accent-color:#FF5A3C" aria-label="Effects volume"></div>
   <div class="set"><span>Sound effects</span><button class="toggle ${S.settings.sound?"on":""}" data-act="toggle-sound" aria-label="Sound"></button></div>
   <div class="set"><span>Daily reminder</span><input type="time" value="${S.settings.reminder}" data-chg="reminder"></div>
   <div class="set"><span>Browser notifications</span><button class="toggle ${S.settings.browser?"on":""}" data-act="toggle-browser" aria-label="Browser notifications"></button></div>
@@ -1183,10 +1204,11 @@ try{if(sessionStorage.getItem("lw_updated")){sessionStorage.removeItem("lw_updat
 // Quietly download the current course's pronunciation files once, so they also play offline.
 async function prefetchAudio(k){
  if(!k||!navigator.onLine||!location.protocol.startsWith("http"))return;
- const flag="lw_aud_"+k;try{if(localStorage.getItem(flag)===window.APP_VERSION)return}catch(e){}
- try{const r=await fetch("audio/"+k+"/list.json");if(!r.ok)return;const files=await r.json();let i=0;
-  const worker=async()=>{while(i<files.length){const f=files[i++];try{await fetch("audio/"+k+"/"+f+".mp3")}catch(e){}}};
-  await Promise.all([worker(),worker(),worker()]);try{localStorage.setItem(flag,window.APP_VERSION)}catch(e){}}catch(e){}
+ try{const m=await fetch("audio/manifest.json",{cache:"no-cache"});if(m.ok)AUDIO_INFO=await m.json()}catch(e){}
+ const ver=AUDIO_INFO.v||window.APP_VERSION,flag="lw_aud_"+k;try{if(localStorage.getItem(flag)===ver)return}catch(e){}
+ try{const r=await fetch("audio/"+k+"/list.json?v="+ver);if(!r.ok)return;const files=await r.json();let i=0;
+  const worker=async()=>{while(i<files.length){const f=files[i++];try{await fetch("audio/"+k+"/"+f+".mp3"+(AUDIO_INFO.v?"?v="+AUDIO_INFO.v:""))}catch(e){}}};
+  await Promise.all([worker(),worker(),worker()]);try{localStorage.setItem(flag,ver)}catch(e){}}catch(e){}
 }
 setTimeout(()=>{if(S&&S.course)prefetchAudio(S.course)},6000);
 
@@ -1365,6 +1387,9 @@ const A={
  "auth-guest"(){S.guest=true;save();render()},
  "go-auth"(){S.guest=false;MODAL=null;AUTH.mode="signup";save();render()},
  async logout(){try{await LWAUTH.logOut()}catch(e){}try{localStorage.removeItem("lingwar_v1")}catch(e){}location.reload()},
+ async credits(){let list=[],src={};try{const r=await fetch("audio/credits.json",{cache:"no-cache"});if(r.ok)list=await r.json()}catch(e){}try{const r=await fetch("audio/sources.json",{cache:"no-cache"});if(r.ok)src=(await r.json()).voices||{}}catch(e){}
+  const by={};list.forEach(c=>{(by[c.lang]=by[c.lang]||[]).push(c)});
+  MODAL=`<h2>🎙️ Audio credits</h2><p class="muted" style="font-size:14px">${list.length?`${list.length} words were recorded by real people for <a href="https://lingualibre.org" style="color:var(--cyan)">Lingua Libre</a> and are shared under their Creative Commons licences. Thank you!`:""} </p>${Object.keys(src).length?`<div class="sect">Voices</div><div class="card" style="padding:6px 12px;font-size:13px">${Object.entries(src).map(([k,v])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${LANGS[k]?LANGS[k].flag+" "+LANGS[k].name:k}: <b>${esc(v.name)}</b></div>`).join("")}<div style="padding:6px 0" class="muted">Generated with the free, open-source <a href="https://github.com/idiap/coqui-ai-TTS" style="color:var(--cyan)">Coqui TTS</a> models.</div></div>`:""}${Object.entries(by).map(([k,cs])=>`<div class="sect">${LANGS[k]?LANGS[k].flag+" "+LANGS[k].name:k}</div><div class="card" style="padding:6px 12px;font-size:13px">${cs.map(c=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(c.text)}</b>, ${esc(c.author)} · <a href="${esc(c.page)}" style="color:var(--cyan)">${esc(c.license)}</a></div>`).join("")}</div>`).join("")}<button class="btn ghost" data-act="modal-close" style="margin-top:12px">Close</button>`;render()},
  "tour-next"(){SFX.tap();if(TOUR_STEPS[TOUR.i].end)return endTour();TOUR.dir=1;TOUR.i++;drawTour()},
  "tour-back"(){TOUR.dir=-1;TOUR.i=Math.max(0,TOUR.i-1);drawTour()},
  "tour-skip"(){endTour()},
@@ -1413,7 +1438,7 @@ function afterScreens(){if(S.leagueMsg){SCREEN={type:"league"}}}
 
 /* ---- event wiring ---- */
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;if(el.dataset.act==="modal-bg"&&e.target!==el)return;const fn=A[el.dataset.act];if(fn){e.preventDefault();fn(el.dataset)}});
-document.addEventListener("change",e=>{const el=e.target.closest("[data-chg]");if(!el)return;const k=el.dataset.chg;if(k==="goal")S.goal=+el.value;if(k==="reminder")S.settings.reminder=el.value;if(k==="nick")S.nick=el.value.trim().slice(0,16)||"Warrior";if(k==="voice"){S.settings.voice=el.value;speak(course(S.course).words[0],S.course)}save();render()});
+document.addEventListener("change",e=>{const el=e.target.closest("[data-chg]");if(!el)return;const k=el.dataset.chg;if(k==="goal")S.goal=+el.value;if(k==="reminder")S.settings.reminder=el.value;if(k==="nick")S.nick=el.value.trim().slice(0,16)||"Warrior";if(k==="voice"){S.settings.voice=el.value;speak(course(S.course).words[0],S.course)}if(k==="sfxVol"){S.settings.sfxVol=+el.value;if(SND.out)SND.out.gain.value=sfxGain();SFX.ok()}save();render()});
 document.addEventListener("keydown",e=>{
  if(L&&!MODAL){const e2=exCurrent();
   if(e.key==="Enter"){e.preventDefault();if(L.fb)cont();else if(canCheck())doCheck();return}

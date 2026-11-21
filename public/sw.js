@@ -1,5 +1,5 @@
 // Lingwar service worker: install-to-home-screen, offline play, and automatic updates.
-const VERSION = "20261121-153443";
+const VERSION = "20261121-162124";
 const SHELL_CACHE = "lingwar-shell-" + VERSION;
 const RUNTIME = "lingwar-runtime-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./firebase-config.js", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
@@ -65,6 +65,7 @@ self.addEventListener("fetch", e => {
   if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") { e.respondWith(staleWhileRevalidate(req)); return; }
   if (url.origin !== location.origin) return;                         // database & sign-in traffic goes straight to the network
   if (url.pathname.endsWith("/version.json")) return;                 // always live: used to detect updates
+  if (url.pathname.includes("/audio/") && url.pathname.endsWith(".json")) { e.respondWith(networkFirst(req, RUNTIME, 4000)); return; }
   if (url.pathname.includes("/audio/") && url.pathname.endsWith(".mp3")) { e.respondWith(cacheFirst(req)); return; }  // recordings are named by content hash
   if (url.pathname === "/__/firebase/init.json") { e.respondWith(networkFirst(req, RUNTIME, 4000)); return; }
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) { e.respondWith(networkFirst(req, SHELL_CACHE, 4000)); return; }
