@@ -1,0 +1,79 @@
+rules_version = '2';
+// Lingwar security rules. Players can only change their own data; the admin can manage accounts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'robin.calamatta@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    // Deactivated / deleted accounts can't write anything.
+    function active() {
+      return signedIn() && (
+        !exists(/databases/$(database)/documents/accounts/$(request.auth.uid))
+        || get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.get('disabled', false) == false);
+    }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // Private account record: email, sign-up date, last active. Only you and the admin can see it.
+    match /accounts/{uid} {
+      allow read: if isAdmin() || (signedIn() && me() == uid);
+      allow create: if signedIn() && me() == uid && request.resource.data.uid == me()
+        && !('disabled' in request.resource.data) && !('deleted' in request.resource.data);
+      allow update: if isAdmin()
+        || (me() == uid && active() && onlyChanges(['email','lastSeen','handle','display','created'])
+            && (!('created' in resource.data) || request.resource.data.created == resource.data.created));
+      allow delete: if isAdmin();
+    }
+
+    // Public player cards (league, search, friends).
+    match /players/{uid} {
+      allow read: if signedIn();
+      allow write: if me() == uid && active()
+        && request.resource.data.keys().hasOnly(['handle','display','avatar','course','xp','weekXp','week','streak','tier','rating','wins','losses','updated']);
+      allow update, delete: if isAdmin();
+    }
+
+    // Unique usernames: first come, first served.
+    match /handles/{h} {
+      allow read: if signedIn();
+      allow create: if active() && h.matches('^[a-z0-9_]{3,16}$') && request.resource.data.uid == me();
+      allow update: if active() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+    }
+
+    // Friend requests (id = "uidA~uidB", sorted).
+    match /friendreqs/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.a == me() || resource.data.b == me()));
+      allow create: if active()
+        && request.resource.data.from == me()
+        && (request.resource.data.a == me() || request.resource.data.b == me())
+        && request.resource.data.a < request.resource.data.b
+        && id == request.resource.data.a + '~' + request.resource.data.b
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == 'accepted' && request.resource.data.referral == true));
+      allow update: if active() && resource.data.to == me()
+        && onlyChanges(['status','accepted']) && request.resource.data.status == 'accepted';
+      allow delete: if isAdmin() || (signedIn() && (resource.data.a == me() || resource.data.b == me()));
+    }
+
+    // Battles: the challenger posts a score, only the opponent can answer it.
+    match /challenges/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.from == me() || resource.data.to == me()));
+      allow create: if active() && request.resource.data.from == me() && request.resource.data.done == false
+        && request.resource.data.toScore == null;
+      allow update: if active() && resource.data.to == me() && resource.data.done == false
+        && onlyChanges(['toScore','done']) && request.resource.data.done == true;
+      allow delete: if isAdmin();
+    }
+
+    // Private progress backup.
+    match /data/users/{uid}/{doc=**} {
+      allow read: if signedIn() && me() == uid;
+      allow write: if me() == uid && active();
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0F1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Lingwar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="description" content="Learn languages. Battle your friends. Become the best.">
+<script>window.LW_FB=true;window.APP_VERSION="20261121-134325";</script>
+<script src="firebase-config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1226;--panel:#181C38;--panel2:#222750;--line:#2F3566;--ink:#F2F0FF;--muted:#959CC8;--pri:#FF5A3C;--pri-d:#C23A20;--amber:#FFB627;--cyan:#3DDCFF;--mag:#FF3D7F;--plum:#8B6CFF;--ok:#3DDCFF;--bad:#FF3D7F;--gold:#FFB627;--teal:#3DDCFF;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#090B18;color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;overscroll-behavior:none}
+body{display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,.f{font-family:"Space Grotesk",sans-serif;font-weight:700;margin:0;letter-spacing:-.2px}
+h1,.disp{font-family:Bungee,"Space Grotesk",sans-serif;font-weight:400;letter-spacing:.5px}
+#app{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(120% 60% at 50% -10%,#2A1F5A 0%,var(--bg) 55%)}
+.top{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat)) 14px 10px}
+.hud{flex:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 6px}
+.chip{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;padding:6px 8px;border-radius:10px;position:relative}
+.chip:active{background:#ffffff12}
+.flagbtn{width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
+.segs{display:flex;gap:2px}.segs i{width:5px;height:14px;border-radius:2px;background:#ffffff22}.segs i.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.badge{position:absolute;top:0;right:0;background:var(--mag);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;line-height:15px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 16px 130px}
+nav.tabs{position:absolute;bottom:calc(12px + var(--sab));left:14px;right:14px;display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;background:#181C38ee;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;padding:6px;box-shadow:0 10px 30px #0008}
+nav.tabs button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:6px 0;border-radius:16px}
+nav.tabs button span{font-size:22px;filter:grayscale(.8) brightness(.9)}
+nav.tabs button.on{color:var(--ink)}nav.tabs button.on span{filter:none}
+nav.tabs button.on:after{content:"";width:16px;height:3px;border-radius:2px;background:var(--pri);margin-top:2px}
+nav.tabs button.mid{width:64px;height:64px;margin:-30px auto 0;justify-self:center;border-radius:22px;background:linear-gradient(145deg,var(--pri),#FF8A3C);color:#fff;box-shadow:0 8px 24px #FF5A3C66;transform:rotate(45deg)}
+nav.tabs button.mid span{transform:rotate(-45deg);font-size:28px;filter:none}
+nav.tabs button.mid:after{display:none}
+.btn{display:block;width:100%;padding:15px 18px;font-family:Bungee,sans-serif;font-size:16px;letter-spacing:1px;background:linear-gradient(135deg,var(--pri),#FF8A3C);color:#fff;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .08s,filter .1s;text-transform:uppercase}
+.btn:active{transform:scale(.97);filter:brightness(1.15)}
+.btn.ok{background:linear-gradient(135deg,#1FB6E0,var(--cyan));color:#06202A}
+.btn.bad{background:linear-gradient(135deg,#D62A66,var(--mag))}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.btn.teal{background:linear-gradient(135deg,#1FB6E0,var(--cyan));color:#06202A}
+.btn.plum{background:linear-gradient(135deg,#6B4BD8,var(--plum))}
+.btn[disabled]{background:#262B52;color:#5E6596;pointer-events:none}
+.btn.sm{padding:9px 14px;font-size:12px;width:auto;display:inline-block;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.center{text-align:center}.stack>*+*{margin-top:10px}
+/* territory map */
+.terr{position:relative;border-radius:22px;padding:16px 14px 18px;margin-bottom:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.terr:before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 100% 0%,var(--uc) 0%,transparent 60%);opacity:.28;pointer-events:none}
+.terr .hd{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.terr .hd small{font-family:Bungee;font-size:11px;letter-spacing:1.5px;color:var(--uc)}
+.terr h3{font-size:22px;margin-top:2px}.terr p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tipbtn{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:18px}
+.cap{height:6px;border-radius:4px;background:#ffffff14;margin:12px 0 6px;overflow:hidden;position:relative}.cap i{display:block;height:100%;background:var(--uc);box-shadow:0 0 10px var(--uc)}
+.hexes{display:flex;flex-direction:column;align-items:center;margin-top:8px;position:relative}
+.hrow{display:flex;gap:10px;transform:translateX(-22px)}.hrow+.hrow{margin-top:8px;transform:translateX(22px)}
+.hexw{display:flex;flex-direction:column;align-items:center;width:76px}
+.hex{width:74px;height:84px;font-size:28px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;transition:transform .1s;background:#2A2F5C}
+.hex:active{transform:scale(.94)}
+.hexw.done .hex{background:linear-gradient(160deg,var(--uc),#0000 140%)}
+.hexw.cur{filter:drop-shadow(0 0 12px var(--uc))}
+.hexw.cur .hex{background:var(--uc);animation:pulse 1.8s ease-in-out infinite}
+.hexw.lock .hex{background:#1E2246;color:#ffffff40;font-size:22px}
+.hexw .lab{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:6px;height:14px;white-space:nowrap}
+.hexw.cur .lab{color:var(--ink);font-weight:700}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-8deg);opacity:0}60%{transform:scale(.92) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-6deg)}}
+.pop{animation:pop .35s ease-out}.shake{animation:shake .35s}
+/* lesson */
+.lesson{display:flex;flex-direction:column;height:100%}
+.lhead{display:flex;align-items:center;gap:12px;padding:calc(14px + var(--sat)) 16px 8px}
+.ticks{flex:1;display:flex;gap:3px}.ticks i{flex:1;height:8px;border-radius:2px;background:#ffffff1a;transform:skewX(-20deg)}.ticks i.d{background:var(--amber);box-shadow:0 0 6px #FFB62788}.ticks i.n{background:#fff}
+.lbody{flex:1;overflow-y:auto;padding:10px 18px 20px}
+.lfoot{padding:14px 18px calc(18px + var(--sab));position:relative}
+.lfoot.ok,.lfoot.bad{background:var(--panel);border-top:3px solid var(--cyan);border-radius:22px 22px 0 0}
+.lfoot.bad{border-top-color:var(--mag)}
+.stampt{font-family:Bungee;font-size:30px;display:inline-block;animation:stamp .35s ease-out forwards;padding:2px 10px;border:3px solid;border-radius:8px}
+.lfoot.ok .stampt{color:var(--cyan)}.lfoot.bad .stampt{color:var(--mag)}
+.fbt{font-weight:700;font-size:17px;margin:8px 0 2px}
+.q{font-size:22px;margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px;font-size:18px;text-align:left;display:flex;gap:12px;align-items:center;transition:transform .08s}
+.opt:active{transform:scale(.98)}
+.opt .k{width:24px;height:24px;border-radius:6px;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:#ffffff10;flex:none}
+.opt.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 0 16px #FFB62744}
+.opt.right{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 16px #3DDCFF55;background:#173A52}
+.opt.wrong{border-color:var(--mag);background:#4A1A35}
+.pics{grid-template-columns:1fr 1fr}
+.pic{flex-direction:column;justify-content:center;font-size:54px;min-height:118px}
+.bubble{display:flex;align-items:flex-end;gap:8px;margin-bottom:18px}
+.bubble .b{background:var(--panel2);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:19px}
+.big{font-size:30px;font-weight:700}
+.spk{width:44px;height:44px;border-radius:12px;background:var(--cyan);color:#06202A;font-size:20px;flex:none}
+.spk.huge{width:110px;height:110px;font-size:50px;border-radius:30px;margin:16px auto;display:block;box-shadow:0 0 30px #3DDCFF66}
+.ansline{min-height:62px;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:22px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tok{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:18px}
+.tok.used{background:#ffffff08;color:transparent;border-color:transparent}
+.inp{width:100%;font:inherit;font-size:20px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--ink);outline:none;min-height:110px;resize:none}
+.inp:focus{border-color:var(--amber)}
+.chars{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chars button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:18px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{justify-content:center;text-align:center;min-height:58px;font-size:17px}
+.match .opt.gone{opacity:.18;pointer-events:none}
+/* screens */
+.screen{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,#2A1F5A,var(--bg) 60%);display:flex;flex-direction:column;z-index:20}
+.screen .sc{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + var(--sat)) 22px 20px;text-align:center}
+.screen .sf{padding:16px 18px calc(18px + var(--sab))}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:20px}
+.stat{border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:10px 4px}
+.stat b{display:block;font-size:10px;letter-spacing:1.2px;font-family:Bungee;font-weight:400}
+.stat div{font-size:22px;font-weight:700;margin-top:4px}
+.mwrap{position:absolute;inset:0;background:#05061099;backdrop-filter:blur(3px);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.modal{background:var(--panel);border-top:1px solid var(--line);width:100%;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(22px + var(--sab));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px)}}@keyframes fade{from{opacity:0}}
+.toast{position:absolute;top:calc(66px + var(--sat));left:12px;right:12px;z-index:60;background:#2A2F5C;border:1px solid #3E4585;color:#fff;padding:12px 14px;border-radius:16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0009;animation:pop .3s}
+.lb{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px}
+.lb.me{background:#FF5A3C22;border:1px solid #FF5A3C66}
+.lb .rk{width:26px;text-align:center;font-family:Bungee;font-size:14px}
+.av{width:42px;height:42px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.zone{font-size:11px;text-align:center;padding:6px;font-family:Bungee;letter-spacing:1px}
+.prog{height:8px;background:#ffffff14;border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--amber);border-radius:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
+.tile b{font-size:20px;display:block}.tile small{color:var(--muted)}
+.gamecard{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.gamecard .ic{font-size:34px;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.sect{font-family:Bungee;font-size:15px;letter-spacing:1px;margin:22px 0 10px;color:var(--muted)}
+.ach{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ach div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px}
+.ach div>span:first-child{font-size:30px;display:block}.ach div .muted{font-size:11px}.ach .no{filter:grayscale(1);opacity:.35}
+.wk{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:10px}
+.wk div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.wk i{display:block;border-radius:4px 4px 1px 1px;margin-bottom:4px;min-height:3px}
+.vs{display:flex;align-items:center;justify-content:center;gap:18px;margin:26px 0}
+.vs .p{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;max-width:120px}
+.vs .p .av{width:84px;height:84px;font-size:46px;border-radius:24px}
+.vstxt{font-family:Bungee;font-size:46px;color:var(--amber);animation:pop .5s;text-shadow:0 0 20px #FFB62788}
+.ghud{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--sat)) 16px 8px}
+.timer{height:8px;background:#ffffff14;border-radius:4px;overflow:hidden;margin:0 16px}.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--mag),var(--amber));transition:width .1s linear}
+.score{font-family:Bungee;font-size:24px}
+.flash-ok{animation:fok .3s}.flash-bad{animation:fbad .35s}
+@keyframes fok{50%{background:#3DDCFF22}}@keyframes fbad{50%{background:#FF3D7F22}}
+.confetti{position:absolute;top:-12px;width:8px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+select,input[type=time],input[type=text],input[type=email],input[type=password]{font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
+.toggle{width:52px;height:30px;border-radius:16px;background:#2F3566;position:relative;flex:none}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:var(--cyan)}.toggle.on:after{left:25px}
+.langgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center}
+.lang .fl{font-size:40px;display:block}
+.lang.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 0 18px #FFB62744}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;background:#ffffff14;color:var(--muted)}
+.live{background:#3DDCFF22;color:var(--cyan)}.hot{background:#FF3D7F22;color:var(--mag)}
+.ring-goal{width:58px;height:58px;flex:none}
+.tourwrap{position:absolute;inset:0;z-index:80}
+.spot{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(5,6,16,.8),0 0 0 3px var(--amber),0 0 26px var(--amber);transition:all .3s ease;pointer-events:none}
+.coach{position:absolute;left:14px;right:14px;background:var(--panel);border:1px solid #3E4585;border-radius:20px;padding:14px;box-shadow:0 14px 40px #000b}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:3px;background:#ffffff33;margin-right:3px;transition:width .2s}.dots i.on{background:var(--amber);width:16px}
+.logo{font-family:Bungee;font-size:44px;background:linear-gradient(135deg,var(--amber),var(--pri));-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+const V="13.4.0",base=`https://www.gstatic.com/firebasejs/${V}/`;
+const fire=d=>window.dispatchEvent(new CustomEvent("lw-auth",{detail:d}));
+(async()=>{
+ if(window.__LW_TEST)return;
+ try{
+  let cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith("PASTE")){cfg=await fetch("/__/firebase/init.json").then(r=>r.ok?r.json():null).catch(()=>null)}
+  if(!cfg||!cfg.apiKey){fire({configured:false});return}
+  const [{initializeApp},A,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  const app=initializeApp(cfg),auth=A.getAuth(app);
+  let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+  const wS=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+  const wQ=q=>({docs:q.docs.map(wS),size:q.size,empty:q.empty,docChanges:()=>[],metadata:q.metadata});
+  const mkDoc=r=>({id:r.id,path:r.path,get:async()=>wS(await F.getDoc(r)),set:d=>F.setDoc(r,d),merge:d=>F.setDoc(r,d,{merge:true}),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r),acquire:async()=>({acquired:true}),onSnapshot:(n,e)=>F.onSnapshot(r,x=>n(wS(x)),e),collection:p=>mkCol(F.collection(r,p),[])});
+  const mkCol=(r,c)=>({path:r.path,where:(f,o,v)=>mkCol(r,[...c,F.where(f,o,v)]),orderBy(){return this},limit(){return this},get:async()=>wQ(await F.getDocs(F.query(r,...c))),onSnapshot:(n,e)=>F.onSnapshot(F.query(r,...c),q=>n(wQ(q)),e),doc:id=>mkDoc(id?F.doc(r,id):F.doc(r)),add:async d=>mkDoc(await F.addDoc(r,d))});
+  const db={doc:p=>mkDoc(F.doc(fs,p)),collection:p=>mkCol(F.collection(fs,p),[])};
+  const user={id:async()=>auth.currentUser?auth.currentUser.uid:null,can:async()=>true,isOwner:async()=>false,canEdit:async()=>false,profiles:async()=>({})};
+  window.claude={use:async n=>!auth.currentUser?null:n==="db"?db:n==="user"?user:null};
+  window.LWAUTH={signUp:async(e,p)=>{const c=await A.createUserWithEmailAndPassword(auth,e,p);try{await A.sendEmailVerification(c.user)}catch(x){}return c},verified:()=>!!(auth.currentUser&&auth.currentUser.emailVerified),sendVerify:()=>A.sendEmailVerification(auth.currentUser),refresh:async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true)},logIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),logOut:()=>A.signOut(auth),reset:e=>A.sendPasswordResetEmail(auth,e),email:()=>auth.currentUser&&auth.currentUser.email||""};
+  A.onAuthStateChanged(auth,u=>fire({configured:true,uid:u?u.uid:null}));
+ }catch(err){console.error("Firebase failed to load",err);fire({configured:false,error:String(err)})}
+})();
+</script>
+<script>
+"use strict";
+/* ================== CONFIG ================== */
+const APP = "Lingwar", MASCOT = "Slomo", APP_URL = location.origin + location.pathname.replace(/index\.html$/,"");
+const SHIELD_MAX = 5, SHIELD_MS = 30 * 60 * 1000;
+/* ================== LANGUAGE DATA ==================
+   40 shared concepts × 7 courses, 14 shared sentences.
+   Index order is identical in every list. */
+const EN = "hello|goodbye|please|thank you|yes|no|good morning|good night|water|bread|coffee|milk|cheese|apple|fish|wine|mother|father|brother|sister|friend|dog|cat|woman|house|city|beach|street|school|car|bus|hotel|one|two|three|four|five|ten|today|tomorrow".split("|");
+const EMO = ["👋","🚪","🙏","🎁","✅","❌","🌅","🌙","💧","🍞","☕","🥛","🧀","🍎","🐟","🍷","👩‍👧","👨‍👦","👦","👧","🤝","🐶","🐱","👩","🏠","🏙️","🏖️","🛣️","🏫","🚗","🚌","🏨","1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","🔟","📅","⏭️"];
+const SENT_EN = ["Hello, how are you?","Yes, thank you.","No, thank you.","I drink water.","I eat bread.","The coffee is hot.","The dog is big.","This is my brother.","The cat is small.","Where is the hotel?","The house is big.","Where is the beach?","I have two cats.","See you tomorrow!"];
+const LANGS = {
+ es:{name:"Spanish",flag:"🇪🇸",tts:"es",chars:"áéíóúñü¿¡",art:/^(el|la|los|las)\s+/,
+  w:"hola|adiós|por favor|gracias|sí|no|buenos días|buenas noches|el agua|el pan|el café|la leche|el queso|la manzana|el pescado|el vino|la madre|el padre|el hermano|la hermana|el amigo|el perro|el gato|la mujer|la casa|la ciudad|la playa|la calle|la escuela|el coche|el autobús|el hotel|uno|dos|tres|cuatro|cinco|diez|hoy|mañana",
+  s:["Hola, ¿cómo estás?","Sí, gracias.","No, gracias.","Bebo agua.","Como pan.","El café está caliente.","El perro es grande.","Este es mi hermano.","El gato es pequeño.","¿Dónde está el hotel?","La casa es grande.","¿Dónde está la playa?","Tengo dos gatos.","¡Hasta mañana!"]},
+ fr:{name:"French",flag:"🇫🇷",tts:"fr",chars:"éèêàâçôœùûîï",art:/^(le|la|les)\s+|^l'/,
+  w:"salut|au revoir|s'il vous plaît|merci|oui|non|bonjour|bonne nuit|l'eau|le pain|le café|le lait|le fromage|la pomme|le poisson|le vin|la mère|le père|le frère|la sœur|l'ami|le chien|le chat|la femme|la maison|la ville|la plage|la rue|l'école|la voiture|le bus|l'hôtel|un|deux|trois|quatre|cinq|dix|aujourd'hui|demain",
+  s:["Salut, comment ça va ?","Oui, merci.","Non, merci.","Je bois de l'eau.","Je mange du pain.","Le café est chaud.","Le chien est grand.","C'est mon frère.","Le chat est petit.","Où est l'hôtel ?","La maison est grande.","Où est la plage ?","J'ai deux chats.","À demain !"]},
+ de:{name:"German",flag:"🇩🇪",tts:"de",chars:"äöüßÄÖÜ",art:/^(der|die|das)\s+/,
+  w:"hallo|tschüss|bitte|danke|ja|nein|guten Morgen|gute Nacht|das Wasser|das Brot|der Kaffee|die Milch|der Käse|der Apfel|der Fisch|der Wein|die Mutter|der Vater|der Bruder|die Schwester|der Freund|der Hund|die Katze|die Frau|das Haus|die Stadt|der Strand|die Straße|die Schule|das Auto|der Bus|das Hotel|eins|zwei|drei|vier|fünf|zehn|heute|morgen",
+  s:["Hallo, wie geht's?","Ja, danke.","Nein, danke.","Ich trinke Wasser.","Ich esse Brot.","Der Kaffee ist heiß.","Der Hund ist groß.","Das ist mein Bruder.","Die Katze ist klein.","Wo ist das Hotel?","Das Haus ist groß.","Wo ist der Strand?","Ich habe zwei Katzen.","Bis morgen!"]},
+ it:{name:"Italian",flag:"🇮🇹",tts:"it",chars:"àèéìòù",art:/^(il|lo|la|i|gli|le)\s+|^l'/,
+  w:"ciao|arrivederci|per favore|grazie|sì|no|buongiorno|buonanotte|l'acqua|il pane|il caffè|il latte|il formaggio|la mela|il pesce|il vino|la madre|il padre|il fratello|la sorella|l'amico|il cane|il gatto|la donna|la casa|la città|la spiaggia|la strada|la scuola|la macchina|l'autobus|l'albergo|uno|due|tre|quattro|cinque|dieci|oggi|domani",
+  s:["Ciao, come stai?","Sì, grazie.","No, grazie.","Bevo acqua.","Mangio pane.","Il caffè è caldo.","Il cane è grande.","Questo è mio fratello.","Il gatto è piccolo.","Dov'è l'albergo?","La casa è grande.","Dov'è la spiaggia?","Ho due gatti.","A domani!"]},
+ pt:{name:"Portuguese",sub:"Brazil",flag:"🇧🇷",tts:"pt",chars:"ãõáâàéêíóôúç",art:/^(o|a|os|as)\s+/,
+  w:"olá|tchau|por favor|obrigado|sim|não|bom dia|boa noite|a água|o pão|o café|o leite|o queijo|a maçã|o peixe|o vinho|a mãe|o pai|o irmão|a irmã|o amigo|o cachorro|o gato|a mulher|a casa|a cidade|a praia|a rua|a escola|o carro|o ônibus|o hotel|um|dois|três|quatro|cinco|dez|hoje|amanhã",
+  s:["Olá, tudo bem?","Sim, obrigado.","Não, obrigado.","Eu bebo água.","Eu como pão.","O café está quente.","O cachorro é grande.","Este é meu irmão.","O gato é pequeno.","Onde fica o hotel?","A casa é grande.","Onde fica a praia?","Eu tenho dois gatos.","Até amanhã!"]},
+ mt:{name:"Maltese",flag:"🇲🇹",tts:"mt",chars:"ċġħżĊĠĦŻà",art:/^(il|l|it|id|in|ir|is|ix|iż|iċ|iz)-/,
+  w:"merħba|saħħa|jekk jogħġbok|grazzi|iva|le|bonġu|il-lejl it-tajjeb|l-ilma|il-ħobż|il-kafè|il-ħalib|il-ġobon|it-tuffieħa|il-ħut|l-inbid|l-omm|il-missier|il-ħu|l-oħt|il-ħabib|il-kelb|il-qattus|il-mara|id-dar|il-belt|il-bajja|it-triq|l-iskola|il-karozza|il-karozza tal-linja|il-lukanda|wieħed|tnejn|tlieta|erbgħa|ħamsa|għaxra|illum|għada",
+  s:["Merħba, kif int?","Iva, grazzi.","Le, grazzi.","Jien nixrob l-ilma.","Jien niekol il-ħobż.","Il-kafè huwa sħun.","Il-kelb huwa kbir.","Dan huwa ħija.","Il-qattus huwa żgħir.","Fejn hi l-lukanda?","Id-dar hija kbira.","Fejn hi l-bajja?","Għandi żewġ qtates.","Narak għada!"]},
+ en:{name:"English",sub:"for Spanish speakers",flag:"🇬🇧",tts:"en",chars:"",art:/^(the)\s+/,base:"es",w:EN.join("|"),s:SENT_EN}
+};
+const COURSE_ORDER = ["es","fr","de","it","pt","mt","en"];
+const UNITS = [
+ {t:"Battle Cry",d:"Greetings & basics",w:[0,1,2,3,4,5,6,7],s:[0,1,2]},
+ {t:"Supply Lines",d:"Food & drink",w:[8,9,10,11,12,13,14,15],s:[3,4,5]},
+ {t:"Your Squad",d:"People & animals",w:[16,17,18,19,20,21,22,23],s:[6,7,8]},
+ {t:"Enemy Territory",d:"Places & travel",w:[24,25,26,27,28,29,30,31],s:[9,10,11]},
+ {t:"The Countdown",d:"Numbers & time",w:[32,33,34,35,36,37,38,39],s:[12,13]}
+];
+const UCOL = ["#FF5A3C","#3DDCFF","#8B6CFF","#FF3D7F","#FFB627"];
+const NODE_KINDS = ["l0","l1","chest","l2","review","boss"];
+const TIPS = {
+ "es-0":"Spanish questions open with an upside-down mark: ¿Cómo estás? Exclamations too: ¡Hola!",
+ "es-1":"Agua is feminine, but takes “el” because it starts with a stressed a: el agua fría.",
+ "es-2":"Ser vs estar: “El perro es grande” (a trait) but “El café está caliente” (a state).",
+ "es-3":"In Spain a car is “el coche”; in most of Latin America it's “el carro” or “el auto”.",
+ "es-4":"“Mañana” means both “tomorrow” and “morning”: mañana por la mañana = tomorrow morning.",
+ "fr-0":"“S'il vous plaît” is polite or plural. With friends, say “s'il te plaît”.",
+ "fr-1":"French loves partitive articles: du pain, de l'eau = “(some) bread, (some) water”.",
+ "fr-2":"Adjectives agree in gender: le chat est petit, la maison est petite.",
+ "fr-3":"Le and la shrink to l' before a vowel or silent h: l'école, l'hôtel.",
+ "fr-4":"Liaison: “deux amis” sounds like “deu-zami”. The silent s wakes up before a vowel.",
+ "de-0":"Every German noun is capitalized. Always learn it with its article: der, die or das.",
+ "de-1":"German stacks nouns: Kaffee + Tasse = Kaffeetasse (coffee cup).",
+ "de-2":"“Die Frau” means both “the woman” and “the wife”.",
+ "de-3":"ß is a sharp s. Swiss German writes Strasse instead of Straße.",
+ "de-4":"Der Morgen (capital M) = the morning; morgen (lowercase) = tomorrow.",
+ "it-0":"“Ciao” works for both hello and goodbye, but only with friends.",
+ "it-1":"Italian often drops the article for an unspecified amount: Bevo acqua.",
+ "it-2":"“Mio fratello” has no article: singular family members drop it after a possessive.",
+ "it-3":"Albergo and hotel both mean hotel, and Italians use both.",
+ "it-4":"Double consonants matter: “note” (notes) vs “notte” (night). Hold the double sound.",
+ "pt-0":"Obrigado agrees with the speaker: men say obrigado, women say obrigada.",
+ "pt-1":"The tilde makes a vowel nasal: pão, maçã, irmã.",
+ "pt-2":"In Brazil a dog is “cachorro”; in Portugal it's “cão”.",
+ "pt-3":"“Ficar” literally means “to stay”, but “Onde fica…?” is the go-to way to ask where a place is.",
+ "pt-4":"“Dois” is masculine and “duas” is feminine: dois gatos, duas casas.",
+ "mt-0":"Maltese is the only Semitic language written in the Latin alphabet, and it borrows widely from Italian and English: grazzi ← grazie.",
+ "mt-1":"“Il-” changes before “sun letters”: it-tuffieħa, id-dar, ix-xemx. Write it how it sounds!",
+ "mt-2":"Possession can attach to the noun itself: ħu (brother) → ħija (my brother).",
+ "mt-3":"Għ is usually silent but lengthens the vowel beside it. Ħ is a breathy h.",
+ "mt-4":"Count with “tnejn”, but use “żewġ” before a noun: żewġ qtates (two cats).",
+ "en-0":"El inglés no tiene género gramatical: “the” sirve para todo.",
+ "en-1":"En inglés el adjetivo va antes del sustantivo: “hot coffee”.",
+ "en-2":"“This is my brother”: el posesivo en inglés nunca lleva artículo.",
+ "en-3":"Las preguntas con “Where” ponen el verbo antes del sujeto: Where is…?",
+ "en-4":"La tercera persona añade -s: I have, she has; I eat, he eats."
+};
+const _cc = {};
+function course(k){
+ if(_cc[k]) return _cc[k];
+ const L = LANGS[k], base = L.base ? LANGS[L.base] : null;
+ return _cc[k] = {k, L, words:L.w.split("|"), gloss: base ? base.w.split("|") : EN, sents:L.s, sgloss: base ? base.s : SENT_EN, baseName: base ? base.name : "English"};
+}
+/* ================== UTIL ================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a,r=Math.random){return a[Math.floor(r()*a.length)]}
+function pickN(a,n,r=Math.random){return shuffle(a,r).slice(0,n)}
+function pad(n){return String(n).padStart(2,"0")}
+function dayKey(off=0){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function daysBetween(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
+function weekStart(d=new Date()){const x=new Date(d);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);x.setHours(0,0,0,0);return x}
+function weekKey(){const x=weekStart();return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
+function weekProgress(){const s=weekStart().getTime();return Math.min(1,Math.max(0,(Date.now()-s)/(7*864e5)))}
+const stripP = s => s.replace(/[¿?¡!,.;:"“”]/g,"").trim();
+const normA = s => s.replace(/[’‘`]/g,"'");
+function tokens(s){return normA(s).split(/\s+/).map(stripP).filter(Boolean)}
+function normS(s){return normA(s).toLowerCase().replace(/[¿?¡!,.;:"“”]/g," ").replace(/\s+/g," ").trim()}
+function deacc(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ħ/g,"h").replace(/ß/g,"ss").replace(/œ/g,"oe")}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function fmtLeft(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>0?`${d}d ${h}h`:`${h}h ${Math.floor(ms%36e5/6e4)}m`}
+
+/* ================== STATE ================== */
+const DEF = {v:1,onboarded:false,nick:"",avatar:"🦊",course:null,courses:{},xp:0,week:"",weekXp:0,xpDays:{},streak:0,bestStreak:0,lastDay:null,freezes:0,
+ shields:SHIELD_MAX,shieldTs:Date.now(),leaves:200,goal:20,tier:0,rating:1000,wins:0,losses:0,draws:0,battles:0,quests:{day:"",list:[]},ach:{},
+ notifs:[],settings:{sound:true,reminder:"19:00",browser:false},outfits:["none"],outfit:"none",boostUntil:0,lessons:0,perfects:0,remindedDay:"",
+ seen:{},handle:"",tourDone:false,lastOpen:null,updatedAt:0,log:[],leagueMsg:null,goalDay:""};
+let S;
+function loadState(){let raw=null;try{raw=JSON.parse(localStorage.getItem("lingwar_v1")||"null")}catch(e){}S=Object.assign(structuredClone(DEF),raw||{});S.settings=Object.assign({},DEF.settings,S.settings||{})}
+let saveT=null;
+function save(){S.updatedAt=Date.now();try{localStorage.setItem("lingwar_v1",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(cloudSaveProgress,1500)}
+function cs(k=S.course){if(!S.courses[k])S.courses[k]={prog:0,str:{}};return S.courses[k]}
+
+/* ================== SOUND & SPEECH ================== */
+let AC=null;
+function tone(seq){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,type="sine",v=.15])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const SFX={ok:()=>tone([[660,.12],[990,.2]]),bad:()=>tone([[180,.25,"square",.08]]),tap:()=>tone([[520,.05,"sine",.06]]),win:()=>tone([[523,.12],[659,.12],[784,.12],[1047,.35]]),lose:()=>tone([[400,.2,"triangle"],[300,.3,"triangle"]]),coin:()=>tone([[988,.08],[1319,.25]])};
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}}
+try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices()}}catch(e){}
+function voiceFor(code){return VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(code))}
+function hasVoice(k){return !!voiceFor(LANGS[k].tts)}
+function speak(text,k){try{const v=voiceFor(LANGS[k].tts);if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* ================== MASCOT ================== */
+function sloth(mood="happy",size=120,outfit){
+ outfit=outfit??(S?S.outfit:"none");
+ const st='stroke="#2B1D15" stroke-width="3.2" fill="none" stroke-linecap="round"';
+ let eyes={
+  happy:`<path d="M41 54 q6 -7 12 0" ${st}/><path d="M67 54 q6 -7 12 0" ${st}/>`,
+  normal:`<circle cx="47" cy="53" r="4.2" fill="#2B1D15"/><circle cx="48.4" cy="51.6" r="1.4" fill="#fff"/><circle cx="73" cy="53" r="4.2" fill="#2B1D15"/><circle cx="74.4" cy="51.6" r="1.4" fill="#fff"/>`,
+  sad:`<path d="M41 52 q6 5 12 1" ${st}/><path d="M67 53 q6 4 12 -1" ${st}/><path d="M45 59 q-3.5 6 0 8 q3.5 -2 0 -8" fill="#7FC8F8"/>`,
+  wow:`<circle cx="47" cy="53" r="5.6" fill="#2B1D15"/><circle cx="49" cy="51" r="2" fill="#fff"/><circle cx="73" cy="53" r="5.6" fill="#2B1D15"/><circle cx="75" cy="51" r="2" fill="#fff"/>`,
+  sleepy:`<path d="M41 55 q6 3 12 0" ${st}/><path d="M67 55 q6 3 12 0" ${st}/>`
+ }[mood]||"";
+ const mouth={happy:`<path d="M51 66 q9 10 18 0 z" fill="#7A3B2E"/><path d="M55 70 q5 3 10 0" fill="#E9727E"/>`,normal:`<path d="M53 67 q7 5 14 0" ${st}/>`,sad:`<path d="M53 71 q7 -5 14 0" ${st}/>`,wow:`<ellipse cx="60" cy="70" rx="4.2" ry="5.2" fill="#7A3B2E"/>`,sleepy:`<path d="M55 68 h10" ${st}/>`}[mood]||"";
+ const cheer=mood==="happy"||mood==="wow";
+ const arms=cheer?`<path d="M30 92 Q14 70 18 52" stroke="#8B6A4F" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M90 92 Q106 70 102 52" stroke="#8B6A4F" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M13 50 l3 -8 M18 48 l1 -9 M23 49 l-1 -8 M107 50 l-3 -8 M102 48 l-1 -9 M97 49 l1 -8" stroke="#F3E3C8" stroke-width="3" stroke-linecap="round"/>`
+  :`<path d="M32 96 Q26 108 40 112" stroke="#8B6A4F" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M88 96 Q94 108 80 112" stroke="#8B6A4F" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+ let hat="";
+ if(outfit==="headband")hat=`<path d="M27 38 Q60 22 93 38 L91 46 Q60 31 29 46Z" fill="#E9465A"/><path d="M92 40 l14 -4 l-6 8 l8 6 l-15 -3z" fill="#E9465A"/>`;
+ if(outfit==="crown")hat=`<path d="M38 26 L44 8 L52 20 L60 4 L68 20 L76 8 L82 26 Z" fill="#FFC23D" stroke="#C99418" stroke-width="2"/><circle cx="60" cy="18" r="3" fill="#E9465A"/>`;
+ if(outfit==="helmet")hat=`<path d="M24 44 Q24 12 60 12 Q96 12 96 44 Z" fill="#9AA3B5" stroke="#6B7489" stroke-width="2"/><rect x="56" y="2" width="8" height="14" rx="3" fill="#E9465A"/><path d="M24 44 h72" stroke="#6B7489" stroke-width="4"/>`;
+ if(outfit==="party")hat=`<path d="M48 22 L60 -2 L72 22 Z" fill="#6B4BD8"/><circle cx="60" cy="-2" r="4" fill="#FFC23D"/><path d="M52 14 h16" stroke="#FFC23D" stroke-width="3"/>`;
+ const shades=outfit==="shades"?`<rect x="36" y="46" width="21" height="13" rx="5" fill="#1E2340"/><rect x="63" y="46" width="21" height="13" rx="5" fill="#1E2340"/><path d="M57 51 h6" stroke="#1E2340" stroke-width="3"/><path d="M40 49 l5 0" stroke="#fff" stroke-width="2" opacity=".6"/>`:"";
+ return `<svg width="${size}" height="${size}" viewBox="0 -8 120 128" aria-label="${MASCOT} the sloth">
+ <ellipse cx="60" cy="106" rx="34" ry="22" fill="#8B6A4F"/><ellipse cx="60" cy="108" rx="20" ry="13" fill="#B08D6B"/>
+ ${arms}
+ <circle cx="60" cy="52" r="35" fill="#9C7A5B"/>
+ <path d="M30 40 q4 -10 10 -4 M80 36 q6 -6 10 4" stroke="#7A5C42" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <ellipse cx="60" cy="58" rx="28" ry="23" fill="#F3E3C8"/>
+ <ellipse cx="46" cy="54" rx="12" ry="7.5" transform="rotate(-24 46 54)" fill="#5A3E2C"/>
+ <ellipse cx="74" cy="54" rx="12" ry="7.5" transform="rotate(24 74 54)" fill="#5A3E2C"/>
+ ${shades||eyes.replace(/#2B1D15/g,"#1B120C")}
+ <circle cx="38" cy="65" r="4.5" fill="#F4A3A8" opacity=".7"/><circle cx="82" cy="65" r="4.5" fill="#F4A3A8" opacity=".7"/>
+ <ellipse cx="60" cy="61" rx="5.5" ry="3.8" fill="#3A2A20"/>
+ ${mouth}${hat}</svg>`;
+}
+const SLOMO_LINES = {
+ nag:["I've been hanging here all day waiting for you. Literally hanging.","Your streak is holding on by one sleepy claw. Save it?","Even a sloth did a lesson today. Just saying.","Five minutes. That's about two seconds in sloth time.","I'm not mad. I'm just… disappointed. Slowly.","Your rivals are training. I can hear them conjugating."],
+ cheer:["Look at you go! Faster than me, anyway.","That was legendary. I'd high-five you but it'd take an hour.","Your brain just leveled up.","Victory tastes like hibiscus leaves."],
+ wrong:["Close! Battles aren't won in one swing.","Even I make mistakes, just very slowly.","Shake it off and strike again!"]
+};
+
+/* ================== GAME RULES ================== */
+function regenShields(){if(S.shields>=SHIELD_MAX){S.shieldTs=Date.now();return}const n=Math.floor((Date.now()-S.shieldTs)/SHIELD_MS);if(n>0){S.shields=Math.min(SHIELD_MAX,S.shields+n);S.shieldTs=S.shields>=SHIELD_MAX?Date.now():S.shieldTs+n*SHIELD_MS}}
+function todayXp(){return S.xpDays[dayKey()]||0}
+function boostOn(){return S.boostUntil>Date.now()}
+function addXp(n){
+ if(boostOn())n*=2;
+ const before=todayXp();S.xp+=n;S.weekXp+=n;S.xpDays[dayKey()]=before+n;
+ questBump("xp",n);
+ if(before<S.goal&&before+n>=S.goal&&S.goalDay!==dayKey()){S.goalDay=dayKey();S.leaves+=20;notify("🎯","Daily goal smashed!",`You hit ${S.goal} XP today. +20 🍃`)}
+ return n;
+}
+function checkStreak(){
+ const t=dayKey();if(!S.lastDay)return;const diff=daysBetween(S.lastDay,t);if(diff<=1)return;
+ const missed=diff-1;
+ if(S.streak>0&&S.freezes>=missed){S.freezes-=missed;S.lastDay=dayKey(-1);notify("🧊","Streak freeze used",`You missed ${missed} day${missed>1?"s":""}, but your ${S.streak}-day streak survived.`)}
+ else if(S.streak>0){notify("💔","Streak lost",`Your ${S.streak}-day streak ended. ${MASCOT} is weeping (slowly). Start a new one today!`);S.streak=0}
+}
+function bumpStreak(){const t=dayKey();if(S.lastDay===t)return false;S.streak=S.lastDay===dayKey(-1)?S.streak+1:1;S.lastDay=t;S.bestStreak=Math.max(S.bestStreak,S.streak);return true}
+/* --- leagues --- */
+const TIERS=[{n:"Pebble",i:"🪨",c:"#A49A8C"},{n:"Cobble",i:"🧱",c:"#C0703C"},{n:"Iron",i:"⚙️",c:"#7A8595"},{n:"Steel",i:"🛡️",c:"#5C7FA3"},{n:"Titanium",i:"💠",c:"#3BB0C9"},{n:"Legend",i:"👑",c:"#E5A50A"}];
+const BOT_NAMES=["ConjugationKing","VerbVandal","NounSlayer","AccentAssassin","SyntaxSam","GrammarGoblin","LexiLuna","PhrasePhantom","IdiomIvy","PolyglotPete","ArticleArmy","TildeTerror","UmlautUrsula","CedillaCed","VowelViper","SlangSlinger","PluralPaula","TenseTony","DiphthongDee","GenderBender"];
+const BOT_AV=["🦁","🐯","🐻","🐨","🦊","🐰","🐸","🐵","🦉","🐧","🦄","🐙","🦖","🐝","🦈","🐢","🦔","🦦","🦩","🐼"];
+function leagueBoard(week=S.week,tier=S.tier,p=weekProgress(),myXp=S.weekXp){
+ const real=Object.entries(CLOUD.players).filter(([id,d])=>d.week===week).slice(0,10).map(([id,d])=>({id,name:CLOUD.names[id]||"Friend",av:d.avatar||"🙂",xp:d.weekXp||0,real:true}));
+ const r=mulberry(hash(week+":"+tier));const names=shuffle(BOT_NAMES.map((n,i)=>i),r).slice(0,14-real.length);
+ const bots=names.map((i,k)=>{const h=hash(week+tier+BOT_NAMES[i]);const base=[70,120,180,250,340,460][tier]*(0.35+(h%1000)/1000*1.5);const curve=.8+((h>>10)%100)/250;return{name:BOT_NAMES[i],av:BOT_AV[i],xp:Math.round(base*Math.pow(p,curve)),bot:true}});
+ const all=[...bots,...real,{name:S.nick||"You",av:S.avatar,xp:myXp,me:true}];
+ return all.sort((a,b)=>b.xp-a.xp||(a.me?-1:1));
+}
+function checkWeek(){
+ const w=weekKey();if(S.week===w)return;
+ if(S.week&&S.weekXp>0){
+  const b=leagueBoard(S.week,S.tier,1,S.weekXp);const rank=b.findIndex(x=>x.me)+1;const old=S.tier;
+  if(rank<=5&&S.tier<TIERS.length-1)S.tier++;else if(rank>=13&&S.tier>0)S.tier--;
+  S.leagueMsg={rank,old,tier:S.tier};
+  notify(S.tier>old?"🚀":S.tier<old?"📉":"🏁",S.tier>old?`Promoted to ${TIERS[S.tier].n}!`:S.tier<old?`Demoted to ${TIERS[S.tier].n}`:`You held ${TIERS[S.tier].n}`,`You finished #${rank} last week.`);
+ }
+ S.week=w;S.weekXp=0;
+}
+/* --- quests --- */
+const QPOOL=[{id:"xp",t:"Earn {n} XP",n:30,r:25},{id:"lessons",t:"Complete {n} lessons",n:2,r:25},{id:"combo",t:"Get {n} right in a row",n:8,r:30,max:true},{id:"battles",t:"Fight {n} battle",n:1,r:25},{id:"wins",t:"Win {n} battle",n:1,r:40},{id:"perfect",t:"Finish {n} lesson with no mistakes",n:1,r:35},{id:"xp2",t:"Earn {n} XP",n:60,r:45,key:"xp"}];
+function ensureQuests(){const d=dayKey();if(S.quests.day===d)return;const r=mulberry(hash(d));S.quests={day:d,list:pickN(QPOOL,3,r).map(q=>({id:q.id,key:q.key||q.id,t:q.t.replace("{n}",q.n),n:q.n,r:q.r,max:!!q.max,p:0,claimed:false}))}}
+function questBump(key,amt=1,isMax=false){ensureQuests();S.quests.list.forEach(q=>{if(q.key!==key||q.claimed)return;const was=q.p>=q.n;q.p=q.max?Math.max(q.p,amt):q.p+amt;if(!was&&q.p>=q.n)notify("📜","Quest complete!",`${q.t}. Claim your reward in Quests.`)})}
+/* --- achievements --- */
+const ACH=[{id:"first",i:"🐣",t:"First Blood",d:"Finish a lesson",f:()=>S.lessons>=1},{id:"s3",i:"🔥",t:"Kindling",d:"3-day streak",f:()=>S.bestStreak>=3},{id:"s7",i:"🌋",t:"Week Warrior",d:"7-day streak",f:()=>S.bestStreak>=7},{id:"s30",i:"☄️",t:"Unstoppable",d:"30-day streak",f:()=>S.bestStreak>=30},{id:"poly",i:"🌍",t:"Polyglot",d:"Start 3 courses",f:()=>Object.keys(S.courses).length>=3},{id:"w1",i:"⚔️",t:"First Win",d:"Win a battle",f:()=>S.wins>=1},{id:"w10",i:"🏆",t:"Warlord",d:"Win 10 battles",f:()=>S.wins>=10},{id:"perf5",i:"🎯",t:"Sharpshooter",d:"5 perfect lessons",f:()=>S.perfects>=5},{id:"xp1k",i:"💎",t:"Scholar",d:"Earn 1,000 XP",f:()=>S.xp>=1000},{id:"unit",i:"🗺️",t:"Conqueror",d:"Finish a unit",f:()=>Object.values(S.courses).some(c=>c.prog>=6)},{id:"owl",i:"🦉",t:"Night Raid",d:"Lesson after 10 pm",f:()=>false},{id:"style",i:"🕶️",t:"Drip",d:"Buy an outfit",f:()=>S.outfits.length>1},{id:"squad",i:"🤝",t:"Squad Up",d:"Make 3 friends",f:()=>Object.values(CLOUD.friends).filter(r=>r.status==="accepted").length>=3}];
+function checkAch(){ACH.forEach(a=>{if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();S.leaves+=15;notify(a.i,`Achievement: ${a.t}`,a.d+" · +15 🍃");}})}
+/* --- notifications --- */
+let TOAST=null,toastT=null;
+function notify(icon,title,body,silent){
+ S.notifs.unshift({icon,title,body,t:Date.now(),read:false});S.notifs=S.notifs.slice(0,40);
+ if(silent)return;
+ TOAST={icon,title,body};clearTimeout(toastT);toastT=setTimeout(()=>{TOAST=null;drawToast()},3800);drawToast();
+ if(S.settings.browser&&"Notification" in window&&Notification.permission==="granted"&&document.hidden){try{navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(`${APP}: ${title}`,{body,icon:"icon-192.png",badge:"icon-192.png"})):new Notification(`${APP}: ${title}`,{body})}catch(e){}}
+}
+function drawToast(){let el=document.getElementById("toast");if(!TOAST){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.onclick=()=>{TOAST=null;drawToast()};$("#app").appendChild(el)}el.innerHTML=`<div style="font-size:28px">${TOAST.icon}</div><div><div class="f" style="font-size:16px">${esc(TOAST.title)}</div><div style="font-size:13px;opacity:.85">${esc(TOAST.body)}</div></div>`}
+function openingNudges(){
+ const t=dayKey(),h=new Date().getHours();
+ if(S.lastOpen&&daysBetween(S.lastOpen,t)>=2)notify("🦥",`${MASCOT} missed you`,pick(SLOMO_LINES.nag));
+ else if(S.streak>0&&S.lastDay!==t&&h>=17)notify("🔥","Streak in danger!",`Your ${S.streak}-day streak ends at midnight. One lesson saves it.`);
+ const pend=CLOUD.inbox.filter(c=>!c.done).length;if(pend)notify("⚔️","Challenges waiting",`${pend} friend${pend>1?"s have":" has"} challenged you.`,true);
+ S.lastOpen=t;
+}
+function reminderTick(){
+ const t=dayKey();if(!S.onboarded||S.remindedDay===t||S.lastDay===t)return;
+ const [hh,mm]=(S.settings.reminder||"19:00").split(":").map(Number);const now=new Date();
+ if(now.getHours()*60+now.getMinutes()>=hh*60+mm){S.remindedDay=t;notify("⏰","Practice time!",pick(SLOMO_LINES.nag));save();if(!L&&!G)render()}
+}
+
+/* ================== CLOUD (shared db: friends, battles, sync) ================== */
+const CLOUD={db:null,user:null,uid:null,players:{},names:{},inbox:[],outbox:[],friends:{},_fr:{a:[],b:[]},canWrite:true,ready:false,done:false,chain:Promise.resolve()};
+async function initCloud(){
+ try{await initCloudInner()}catch(e){console.warn("cloud off",e)}
+ CLOUD.done=true;
+ if(CLOUD.uid&&S.onboarded&&!S.handle&&!L&&!G&&!SCREEN){MODAL=accountModal(true)}
+ if(!L&&!G)render();
+}
+async function initCloudInner(){
+ {
+  if(!window.claude||typeof window.claude.use!=="function")return;
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;
+  Object.assign(CLOUD,{db,user,uid});
+  try{const c=await user.can("data.write");if(c===false)CLOUD.canWrite=false}catch(e){}
+  try{const snap=await db.doc("data/users/"+uid+"/progress").get();if(snap.exists){const d=snap.data();if(d&&d.json&&(!S.onboarded||(d.updatedAt||0)>(S.updatedAt||0))){const r=JSON.parse(d.json);S=Object.assign(structuredClone(DEF),r);S.settings=Object.assign({},DEF.settings,S.settings||{});try{localStorage.setItem("lingwar_v1",JSON.stringify(S))}catch(e){}}}}catch(e){}
+  CLOUD.ready=true;
+  db.collection("players").onSnapshot(sn=>{const p={},all={};sn.docs.forEach(d=>{if(!d.exists)return;all[d.id]=d.data();if(d.id!==uid&&!d.data().disabled)p[d.id]=d.data()});CLOUD.players=p;CLOUD.allPlayers=all;resolveNames();softRender()},()=>{});
+  db.collection("challenges").where("to","==",uid).onSnapshot(sn=>{const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));list.forEach(c=>{if(!c.done&&!S.seen["in:"+c.id]){S.seen["in:"+c.id]=1;notify("⚔️","You've been challenged!",`${nameOf(c.from)} wants a ${GAMES[c.game]?.n||"battle"}. Accept in Arena.`)}});CLOUD.inbox=list.sort((a,b)=>b.created-a.created);resolveNames();save();softRender()},()=>{});
+  db.collection("challenges").where("from","==",uid).onSnapshot(sn=>{const list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));list.forEach(c=>{if(c.done&&!S.seen["out:"+c.id]){S.seen["out:"+c.id]=1;const res=c.fromScore>c.toScore?"win":c.fromScore<c.toScore?"loss":"draw";applyBattle(res,{name:nameOf(c.to),av:CLOUD.players[c.to]?.avatar||"🙂",rating:CLOUD.players[c.to]?.rating||1000},c.game,c.fromScore,c.toScore);notify(res==="win"?"🏆":res==="loss"?"😤":"🤝",res==="win"?`You beat ${nameOf(c.to)}!`:res==="loss"?`${nameOf(c.to)} beat you`:`Draw with ${nameOf(c.to)}`,`${GAMES[c.game]?.n}: ${c.fromScore} – ${c.toScore}`)}});CLOUD.outbox=list.sort((a,b)=>b.created-a.created);resolveNames();save();softRender()},()=>{});
+  ["a","b"].forEach(f=>db.collection("friendreqs").where(f,"==",uid).onSnapshot(sn=>{const first=!CLOUD._fr[f+"init"];CLOUD._fr[f+"init"]=1;CLOUD._fr[f]=sn.docs.map(d=>Object.assign({id:d.id},d.data()));rebuildFriends(first)},()=>{}));
+  publishPlayer();
+ }
+}
+function rebuildFriends(first){
+ const me=CLOUD.uid,map={};
+ [...CLOUD._fr.a,...CLOUD._fr.b].forEach(r=>{const other=r.a===me?r.b:r.a;map[other]=r;
+  if(r.status==="pending"&&r.to===me&&!S.seen["fr:"+r.id]){S.seen["fr:"+r.id]=1;notify("🤝","Friend request",`${nameOf(r.from)} wants to be battle buddies. Accept in your profile.`)}
+  if(r.status==="accepted"&&r.from===me&&!S.seen["fa:"+r.id]){S.seen["fa:"+r.id]=1;if(!first&&!r.referral)notify("🤝","Request accepted",`You and ${nameOf(other)} are now friends. Challenge them!`)}
+  if(r.status==="accepted"&&r.referral&&r.to===me&&!S.seen["ref:"+r.id]){S.seen["ref:"+r.id]=1;S.leaves+=100;notify("🎉","Your invite worked!",`${nameOf(r.from)} joined with your code. +100 🍃`)}
+ });
+ CLOUD.friends=map;save();softRender();
+}
+let nameBusy=false;
+async function resolveNames(){if(!CLOUD.user||nameBusy)return;const ids=new Set(Object.keys(CLOUD.players));[...CLOUD.inbox,...CLOUD.outbox].forEach(c=>{ids.add(c.from);ids.add(c.to)});ids.delete(CLOUD.uid);const need=[...ids].filter(i=>i&&!CLOUD.names[i]);if(!need.length)return;nameBusy=true;try{const ps=await CLOUD.user.profiles(need);need.forEach(i=>{CLOUD.names[i]=(ps&&ps[i]&&ps[i].name)||"Friend"});softRender()}catch(e){}nameBusy=false}
+function nameOf(id){return (CLOUD.players[id]&&CLOUD.players[id].display)||CLOUD.names[id]||"A friend"}
+function handleOf(id){const h=CLOUD.players[id]&&CLOUD.players[id].handle;return h?"@"+h:""}
+function qwrite(fn){if(!CLOUD.db||!CLOUD.canWrite)return Promise.resolve();return Promise.resolve().then(fn).catch(e=>console.warn("write failed",e&&e.code))}
+function publishPlayer(){if(!CLOUD.uid)return;if(CLOUD.db&&window.LWAUTH&&!AUTH.blocked&&CLOUD.ready)qwrite(()=>CLOUD.db.doc("accounts/"+CLOUD.uid).merge({uid:CLOUD.uid,email:LWAUTH.email(),handle:S.handle||"",display:S.nick||"",lastSeen:Date.now()}));const d={handle:S.handle||"",display:S.nick||"",avatar:S.avatar,course:S.course||"es",xp:S.xp,weekXp:S.weekXp,week:S.week,streak:S.streak,tier:S.tier,rating:S.rating,wins:S.wins,losses:S.losses,updated:Date.now()};qwrite(()=>CLOUD.db.doc("players/"+CLOUD.uid).set(d))}
+function cloudSaveProgress(){if(!CLOUD.uid)return;const body={json:JSON.stringify(S),updatedAt:S.updatedAt};qwrite(()=>CLOUD.db.doc("data/users/"+CLOUD.uid+"/progress").set(body))}
+function softRender(){if(!L&&!G&&!SCREEN&&!MODAL)render()}
+
+
+/* ================== ACCOUNTS, SEARCH & FRIENDS ================== */
+const HANDLE_RE=/^[a-z0-9_]{3,16}$/;
+const normH=v=>String(v||"").trim().toLowerCase().replace(/^@/,"");
+async function checkHandle(h){if(!HANDLE_RE.test(h))return"invalid";if(h===S.handle)return"yours";if(!CLOUD.db)return"offline";try{const sn=await CLOUD.db.doc("handles/"+h).get();if(sn.exists&&sn.data().uid&&sn.data().uid!==CLOUD.uid)return"taken";return"free"}catch(e){return"offline"}}
+async function claimHandle(h){
+ if(!HANDLE_RE.test(h))return"invalid";if(h===S.handle)return"ok";if(!CLOUD.db||!CLOUD.canWrite)return"offline";
+ const ref=CLOUD.db.doc("handles/"+h);
+ try{let got=true;try{const r=await ref.acquire({holder:CLOUD.uid,ttlMs:5000});got=r.acquired}catch(e){}
+  if(!got)return"busy";const sn=await ref.get();if(sn.exists&&sn.data().uid&&sn.data().uid!==CLOUD.uid)return"taken";
+  await ref.set({uid:CLOUD.uid,created:Date.now()});
+  const old=S.handle;if(old&&old!==h){try{await CLOUD.db.doc("handles/"+old).delete()}catch(e){}}
+  S.handle=h;save();publishPlayer();return"ok";
+ }catch(e){return e&&e.code==="permission-denied"?"taken":"offline"}
+}
+const HMSG={invalid:"3–16 characters: letters, numbers or _",taken:"❌ Taken. Try another",free:"✅ Available",yours:"✅ That's you",offline:"Can't check right now",busy:"Someone is claiming that right now",ok:"✅ Saved"};
+let hT=null;
+function liveHandle(v){const st=$("#hstat");if(!st)return;clearTimeout(hT);const h=normH(v);if(!h){st.textContent="";return}if(!HANDLE_RE.test(h)){st.textContent=HMSG.invalid;return}st.textContent="Checking…";hT=setTimeout(async()=>{const r=await checkHandle(h);const el=$("#hstat");if(el)el.textContent=HMSG[r]},350)}
+function accountModal(first){return `<h2>${first?"Claim your username":"Edit account"}</h2><p class="muted" style="margin:4px 0 14px">${first?"Friends search for you by username, and it's your invite code.":"Your username is how friends find and invite you."}</p>
+ <div class="stack"><div class="muted" style="font-size:13px">Display name</div><input id="acc-n" type="text" maxlength="16" value="${esc(S.nick)}" style="width:100%">
+ <div class="muted" style="font-size:13px">Username</div><div class="row" style="gap:6px"><span class="f" style="font-size:20px">@</span><input id="hin" type="text" maxlength="17" value="${esc(S.handle)}" autocapitalize="none" autocomplete="off" spellcheck="false" style="flex:1"></div><div id="hstat" class="muted" style="font-size:13px;min-height:18px"></div>
+ <button class="btn" data-act="acc-save">Save</button>${first?`<button class="btn ghost" data-act="modal-close">Later</button>`:`<button class="btn ghost" data-act="modal-close">Cancel</button>`}</div>`}
+function friendState(id){const r=CLOUD.friends[id];if(!r)return"none";if(r.status==="accepted")return"friends";return r.from===CLOUD.uid?"out":"in"}
+function pairId(a,b){return[a,b].sort().join("~")}
+function sendFriendReq(to,o={}){
+ if(!CLOUD.uid||to===CLOUD.uid)return;const st=friendState(to);if(st==="in")return acceptReq(to);if(st!=="none")return;
+ const [a,b]=[CLOUD.uid,to].sort();const doc={a,b,from:CLOUD.uid,to,status:o.accepted?"accepted":"pending",referral:!!o.referral,created:Date.now()};const id=pairId(a,b);
+ CLOUD.friends[to]=Object.assign({id},doc);qwrite(()=>CLOUD.db.doc("friendreqs/"+id).set(doc));
+}
+function acceptReq(id){const r=CLOUD.friends[id];if(!r)return;r.status="accepted";qwrite(()=>CLOUD.db.doc("friendreqs/"+r.id).update({status:"accepted",accepted:Date.now()}));questBump("friends",1)}
+function dropFriend(id){const r=CLOUD.friends[id];if(!r)return;delete CLOUD.friends[id];qwrite(()=>CLOUD.db.doc("friendreqs/"+r.id).delete())}
+function inviteText(){return `Battle me on ${APP}, the language app where you fight your friends! 🦥⚔️ Sign up and use my invite code @${S.handle||"…"} and we both get 100 🍃. ${APP_URL}${S.handle?"?invite="+S.handle:""}`}
+function playerRow(id,d,ctx){
+ const st=friendState(id);let btn="";
+ if(st==="none")btn=`<button class="btn sm" data-act="add-friend" data-id="${id}">+ Add</button>`;
+ if(st==="out")btn=`<span class="pill">Requested</span>`;
+ if(st==="in")btn=`<button class="btn sm ok" data-act="accept-friend" data-id="${id}">Accept</button>${ctx==="req"?` <button class="btn sm ghost" data-act="drop-friend" data-id="${id}">✕</button>`:""}`;
+ if(st==="friends")btn=`<button class="btn sm" data-act="duel" data-kind="friend" data-id="${id}">⚔️ Fight</button>${ctx==="list"?` <button class="btn sm ghost" data-act="drop-friend" data-id="${id}" aria-label="Remove friend">✕</button>`:""}`;
+ d=d||{};
+ return `<div class="card row" style="padding:12px"><div class="av">${d.avatar||"🙂"}</div><div class="grow" style="min-width:0"><div class="f" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nameOf(id))}</div><div class="muted" style="font-size:12px">${esc(handleOf(id))} ${LANGS[d.course]?.flag||""} · ${TIERS[d.tier||0].i} · 🔥${d.streak||0} · ${d.xp||0} XP</div></div><div style="flex:none">${btn}</div></div>`;
+}
+function searchModal(){return `<h2 style="margin-bottom:12px">Find friends</h2>
+ <input id="fq" type="text" placeholder="Search name or @username" autocapitalize="none" autocomplete="off" style="width:100%;font-size:17px">
+ <div id="sres" style="margin-top:12px">${searchResults("")}</div>
+ <div class="card" style="margin-top:6px;border-color:#FFB62766"><div class="f">🎟️ Invite someone new</div><p class="muted" style="font-size:13px;margin:6px 0 10px">Your invite code is <b style="color:var(--amber)">@${esc(S.handle||"(claim a username first)")}</b>. New players who enter it when they sign up become your friend automatically, and you both get 100 🍃.</p><button class="btn sm" data-act="copy-invite">📋 Copy invite message</button><div id="invtxt"></div></div>`}
+function searchResults(q){
+ if(!CLOUD.uid)return `<div class="card muted" style="font-size:14px">Search needs an account. <button class="btn sm" data-act="go-auth">Sign up / Log in</button></div>`;
+ const h=normH(q),ql=q.trim().toLowerCase();
+ let list=Object.entries(CLOUD.players);
+ if(ql)list=list.filter(([id,d])=>(d.handle||"").startsWith(h)||nameOf(id).toLowerCase().includes(ql));
+ else list=list.sort((a,b)=>(b[1].xp||0)-(a[1].xp||0));
+ list=list.slice(0,25);
+ return (ql?"":`<div class="sect" style="margin-top:4px">Players on ${APP}</div>`)+(list.length?list.map(([id,d])=>playerRow(id,d)).join(""):`<div class="center muted" style="padding:14px">${ql?`No players match “${esc(q)}”.`:"No other players yet. Invite some!"}</div>`)+`<div id="orgres"></div>`;
+}
+let sqT=null;
+function liveSearch(q){const el=$("#sres");if(!el)return;el.innerHTML=searchResults(q);clearTimeout(sqT);const ql=q.trim();if(ql.length<2||!CLOUD.user||!CLOUD.user.search)return;
+ sqT=setTimeout(async()=>{try{const hits=await CLOUD.user.search(ql.replace(/^@/,""));const arr=(Array.isArray(hits)?hits:(hits&&hits.results)||[]).filter(x=>x&&x.id&&x.id!==CLOUD.uid&&!CLOUD.players[x.id]).slice(0,8);const o=$("#orgres");if(!o||!arr.length)return;o.innerHTML=`<div class="sect">Not on ${APP} yet</div>`+arr.map(x=>`<div class="card row" style="padding:12px"><div class="av">👤</div><div class="grow f"></div><button class="btn sm teal" data-act="copy-invite">Invite</button></div>`).join("");[...o.querySelectorAll(".grow.f")].forEach((el,i)=>el.textContent=arr[i].name||"Someone")}catch(e){}},300)}
+async function copyInvite(){const t=inviteText();try{await navigator.clipboard.writeText(t);toast("📋","Invite copied","Paste it in a text, DM or group chat.")}catch(e){const el=$("#invtxt");if(el){el.innerHTML=`<textarea class="inp" style="min-height:90px;margin-top:10px;font-size:14px" readonly></textarea>`;el.firstChild.value=t;el.firstChild.select()}}}
+async function redeemInvite(code){
+ const h=normH(code);if(!h||!CLOUD.db||h===S.handle)return;
+ try{const sn=await CLOUD.db.doc("handles/"+h).get();if(!sn.exists){toast("🎟️","Invite code not found",`No player is called @${h}.`);return}const uid=sn.data().uid;if(!uid||uid===CLOUD.uid)return;
+  sendFriendReq(uid,{accepted:true,referral:true});S.leaves+=100;notify("🎉","Invite redeemed!",`You're now friends with @${h}. +100 🍃`);save()}catch(e){}
+}
+
+/* ================== LESSON ENGINE ================== */
+let L=null,SCREEN=null,MODAL=null,TAB="learn",OB={step:0,lang:null,h:"",inv:""};
+function nodes(){const o=[];UNITS.forEach((u,ui)=>NODE_KINDS.forEach(k=>o.push({u:ui,k})));return o}
+function learnedSet(k){const p=cs(k).prog,set=new Set();nodes().slice(0,p).forEach(n=>{const U=UNITS[n.u];const i={l0:0,l1:1,l2:2}[n.k];if(i!==undefined)U.w.slice(i*3,i===2?8:i*3+3).forEach(c=>set.add(c))});return[...set]}
+const isPic=c=>c>=8;
+function distract(c,pool,n=3){let p=pool.filter(x=>x!==c);if(p.length<n)p=[...Array(40).keys()].filter(x=>x!==c&&!p.includes(x)).concat(p);return pickN(p,n)}
+function mkChoice(type,c,K,pool){const C=course(K);const opts=shuffle([c,...distract(c,pool)]);return{type,c,opts,ans:opts.indexOf(c)}}
+function mkBuild(type,s,K){const C=course(K);const toT=type==="buildT";const disp=toT?C.sents[s]:C.sgloss[s];const ans=tokens(disp);const other=(toT?C.sents:C.sgloss).filter((_,i)=>i!==s).flatMap(tokens).filter(t=>!ans.some(a=>a.toLowerCase()===t.toLowerCase()));const extra=pickN([...new Set(other)],Math.min(3,Math.max(2,6-ans.length)));return{type,s,ans,display:disp,prompt:toT?C.sgloss[s]:C.sents[s],bank:shuffle([...ans,...extra])}}
+function buildLesson(K,u,kind){
+ const U=UNITS[u],voice=hasVoice(K);let ex=[];const pool=U.w;
+ if(kind==="l0"||kind==="l1"||kind==="l2"){
+  const i={l0:0,l1:1,l2:2}[kind];const focus=U.w.slice(i*3,i===2?8:i*3+3);const upto=U.w.slice(0,i===2?8:i*3+3);
+  focus.forEach(c=>ex.push(mkChoice(isPic(c)?"pic":"t2e",c,K,pool)));
+  focus.forEach(c=>ex.push(mkChoice("e2t",c,K,pool)));
+  if(voice)ex.push(mkChoice("listen",pick(focus),K,pool));
+  ex.push({type:"match",cs:pickN(upto.length>=4?upto:U.w,Math.min(5,Math.max(4,upto.length)))});
+  pickN(focus,2).forEach(c=>ex.push({type:"type",c}));
+  if(i>=1)U.s.slice(0,i).forEach(s=>ex.push(mkBuild("buildT",s,K)));
+  if(i===2)ex.push(mkBuild("buildE",U.s[U.s.length-1],K));
+ } else if(kind==="review"||kind==="boss"||kind==="practice"){
+  let words=kind==="practice"?weakWords(K,6):pickN(U.w,6);const pl=kind==="practice"?learnedSet(K):pool;
+  const hard=kind==="boss";
+  words.slice(0,hard?2:3).forEach(c=>ex.push(mkChoice(isPic(c)&&!hard?"pic":"t2e",c,K,pl)));
+  words.slice(2,4).forEach(c=>ex.push(mkChoice("e2t",c,K,pl)));
+  ex.push({type:"match",cs:pickN(kind==="practice"?pl:U.w,5)});
+  if(voice)ex.push(mkChoice("listen",pick(words),K,pl));
+  words.slice(0,hard?4:2).forEach(c=>ex.push({type:"type",c}));
+  const sents=kind==="practice"?learnedSents(K):U.s;
+  (hard?sents:sents.slice(0,2)).forEach(s=>ex.push(mkBuild("buildT",s,K)));
+  if(sents.length)ex.push(mkBuild("buildE",pick(sents),K));
+  if(hard&&sents.length>1)ex.push(mkBuild("buildE",sents[0],K));
+ }
+ return ex;
+}
+function learnedSents(K){const p=cs(K).prog,out=[];nodes().slice(0,p).forEach(n=>{const i={l1:1,l2:2}[n.k];if(i)UNITS[n.u].s.slice(0,i===2?3:1).forEach(s=>{if(!out.includes(s))out.push(s)})});return out}
+function weakWords(K,n){const st=cs(K).str;return learnedSet(K).sort((a,b)=>(st[a]||0)-(st[b]||0)).slice(0,n*2).sort(()=>Math.random()-.5).slice(0,n)}
+function startLesson(K,u,kind,nodeIdx){
+ regenShields();
+ if(S.shields<=0&&kind!=="practice"){MODAL=outOfShields();render();return}
+ L={K,u,kind,nodeIdx,ex:buildLesson(K,u,kind),i:0,correct:0,wrong:0,combo:0,maxCombo:0,start:Date.now(),sel:null,picked:[],fb:null,requeued:new Set(),m:null};
+ SFX.tap();render();
+ const tip=TIPS[K+"-"+u];if(kind==="l0"&&tip&&cs(K).prog===nodeIdx){MODAL=`<div class="center">${sloth("normal",110)}<h2 style="margin:8px 0">Field notes</h2><p style="font-size:17px">${esc(tip)}</p><button class="btn teal" data-act="modal-close">Got it, let's fight</button></div>`;render()}
+}
+function exCurrent(){return L.ex[L.i]}
+function canCheck(){const e=exCurrent();if(L.fb)return true;if(["t2e","e2t","pic","listen"].includes(e.type))return L.sel!==null;if(e.type.startsWith("build"))return L.picked.length>0;if(e.type==="type")return true;return false}
+function gradeType(v,K,c){
+ const target=course(K).words[c];const art=LANGS[K].art;
+ const n=s=>normS(s);const cands=[n(target),n(target.replace(art,""))];const got=n(v);const gotNoArt=n(v.replace(art,""));
+ if(!got)return{ok:false};
+ if(cands.includes(got)||cands.includes(gotNoArt))return{ok:true};
+ const da=cands.map(deacc);if(da.includes(deacc(got))||da.includes(deacc(gotNoArt)))return{ok:true,note:`Mind your accents: ${target}`};
+ if(cands.some(cn=>cn.length>4&&lev(cn,gotNoArt)<=1))return{ok:true,note:`Small typo. Correct spelling: ${target}`};
+ return{ok:false};
+}
+function doCheck(){
+ const e=exCurrent();const C=course(L.K);let ok=false,ans="",note="";
+ if(["t2e","e2t","pic","listen"].includes(e.type)){ok=L.sel===e.ans;ans=e.type==="t2e"?C.gloss[e.c]:e.type==="pic"?`${EMO[e.c]} ${C.words[e.c]}`:C.words[e.c];}
+ else if(e.type==="type"){const v=$("#tin")?$("#tin").value:"";const r=gradeType(v,L.K,e.c);ok=r.ok;note=r.note||"";ans=C.words[e.c];if(!v.trim())return}
+ else if(e.type.startsWith("build")){const got=L.picked.map(i=>e.bank[i]).join(" ");ok=normS(got)===normS(e.ans.join(" "));ans=e.display}
+ grade(ok,ans,note,e);
+}
+function grade(ok,ans,note,e){
+ const st=cs(L.K).str;const cs_=e.c!==undefined?[e.c]:e.cs||[];
+ if(ok){L.correct++;L.combo++;L.maxCombo=Math.max(L.maxCombo,L.combo);SFX.ok();cs_.forEach(c=>st[c]=Math.min(5,(st[c]||0)+1));questBump("combo",L.combo,true)}
+ else{L.wrong++;L.combo=0;SFX.bad();cs_.forEach(c=>st[c]=Math.max(0,(st[c]||0)-2));if(L.kind!=="practice"){if(S.shields>=SHIELD_MAX)S.shieldTs=Date.now();S.shields=Math.max(0,S.shields-1)}if(!L.requeued.has(L.i)){L.requeued.add(L.i);const copy=Object.assign({},e,{again:true});if(copy.bank)copy.bank=shuffle(copy.bank);if(copy.opts){copy.opts=shuffle(copy.opts);copy.ans=copy.opts.indexOf(copy.c)}L.ex.push(copy)}}
+ const praise=["Direct hit.","Clean strike.","Bullseye.","That landed.","Flawless form.","Critical hit."];
+ L.fb={ok,ans,note,title:ok?(L.combo>=5&&L.combo%5===0?`${L.combo}-hit combo! 🔥`:pick(praise)):"Correct answer:"};
+ save();render();
+ if(e.type==="buildE"||e.type==="t2e")return;
+ if(ok&&(e.type==="buildT"))speak(e.display,L.K);
+}
+function cont(){
+ if(!L.fb)return;L.fb=null;L.sel=null;L.picked=[];L.m=null;
+ if(S.shields<=0&&L.kind!=="practice"){MODAL=outOfShields(true);render();return}
+ L.i++;if(L.i>=L.ex.length)return finishLesson();
+ render();const e=exCurrent();const K=L.K;if(e.type==="listen"||e.type==="t2e")setTimeout(()=>speak(course(K).words[e.c],K),220);
+}
+function finishLesson(){
+ const perfect=L.wrong===0;const kind=L.kind;
+ let base={review:15,boss:25,practice:6}[kind]||10;if(perfect)base+=5;base+=Math.floor(L.maxCombo/5);
+ const xp=addXp(base);S.lessons++;if(perfect){S.perfects++;questBump("perfect",1)}questBump("lessons",1);
+ const h=new Date().getHours();if(h>=22&&!S.ach.owl){S.ach.owl=Date.now();notify("🦉","Achievement: Night Raid","Lesson after 10 pm")}
+ const c=cs(L.K);let newNode=false;if(L.nodeIdx!=null&&L.nodeIdx===c.prog){c.prog++;newNode=true}
+ const leaves=(perfect?10:5)+(kind==="boss"?20:0);S.leaves+=leaves;
+ if(kind==="practice"&&S.shields<SHIELD_MAX)S.shields++;
+ const before=leagueBoard().findIndex(x=>x.me);
+ const streakUp=bumpStreak();checkAch();
+ const acc=Math.round(100*L.correct/(L.correct+L.wrong||1));const secs=Math.round((Date.now()-L.start)/1000);
+ SCREEN={type:"complete",xp,acc,secs,perfect,leaves,streakUp,kind,unitDone:newNode&&kind==="boss",u:L.u,K:L.K,rankBefore:before};
+ L=null;save();publishPlayer();SFX.win();confetti();render();
+}
+function outOfShields(mid){return `<div class="center">${sloth("sad",110)}<h2 style="margin:6px 0">Out of shields!</h2><p class="muted">Shields refill 1 every 30 min. Or…</p><div class="stack" style="margin-top:14px"><button class="btn teal" data-act="refill" ${S.leaves<350?"disabled":""}>Refill all · 350 🍃</button><button class="btn plum" data-act="practice-go">Practice to earn one (free)</button><button class="btn ghost" data-act="${mid?"quit-now":"modal-close"}">${mid?"End lesson":"Not now"}</button></div></div>`}
+
+/* ================== BATTLES ================== */
+const GAMES={
+ blitz:{n:"Word Blitz",i:"⚡",c:"#FFB627",d:"45 seconds of rapid-fire translations. Streaks multiply points.",dur:45,base:320},
+ pair:{n:"Pair Brawl",i:"🥊",c:"#FF3D7F",d:"Smash matching pairs across 5 rounds. Speed bonus if you clear them all.",dur:60,base:820},
+ siege:{n:"Sentence Siege",i:"🏰",c:"#8B6CFF",d:"Build sentences under fire. Longer sentences hit harder.",dur:60,base:240}
+};
+const RIVALS=[{id:"pip",name:"Pip the Parrot",av:"🦜",skill:.6,taunt:"Squawk! I only know three words!"},{id:"crab",name:"Captain Conjugate",av:"🦀",skill:.85,taunt:"I conjugate sideways, matey."},{id:"flam",name:"Madame Accent",av:"🦩",skill:1,taunt:"Your accents are… adorable."},{id:"golem",name:"Grammar Golem",av:"🗿",skill:1.15,taunt:"I AM MADE OF SUBJUNCTIVE."},{id:"panther",name:"The Polyglot Panther",av:"🐆",skill:1.3,taunt:"I dream in eleven languages."}];
+let G=null,GT=null;
+function rankTitle(r){return r<900?"Recruit":r<1050?"Soldier":r<1200?"Sergeant":r<1350?"Captain":r<1500?"General":"Warlord"}
+function startDuel(opp,game,o={}){
+ const seed=o.seed||Math.floor(Math.random()*1e9);
+ G={opp,game,K:o.K||S.course,seed,mode:o.mode||(opp.type==="friend"?"send":opp.type==="local"?"local1":"bot"),target:o.target??null,cid:o.cid||null,phase:"vs",score:0,combo:0,correct:0,wrong:0,p1:o.p1??null,names:o.names||null};
+ if(opp.type==="bot")G.oppFinal=Math.round(GAMES[game].base*opp.skill*(.8+mulberry(seed^0x9e37)()*.35));
+ MODAL=null;render();SFX.tap();
+ setTimeout(()=>{if(!G||G.phase!=="vs")return;G.phase="count";G.cd=3;render();const iv=setInterval(()=>{if(!G){clearInterval(iv);return}G.cd--;if(G.cd<=0){clearInterval(iv);beginPlay()}else{SFX.tap();render()}},700)},1500);
+}
+function beginPlay(){
+ const r=mulberry(G.seed),C=course(G.K);G.phase="play";G.t0=Date.now();G.dur=GAMES[G.game].dur*1000;
+ if(G.game==="blitz"){G.q=[];for(let i=0;i<120;i++){const c=Math.floor(r()*40);const dir=r()<.5;const ds=shuffle([...Array(40).keys()].filter(x=>x!==c),r).slice(0,3);const opts=shuffle([c,...ds],r);G.q.push({c,dir,opts,ans:opts.indexOf(c)})}G.qi=0}
+ if(G.game==="pair"){const cs_=shuffle([...Array(40).keys()],r).slice(0,25);G.rounds=[0,1,2,3,4].map(i=>{const set=cs_.slice(i*5,i*5+5);return{L:shuffle(set,r),R:shuffle(set,r)}});G.ri=0;G.m={l:null,done:[]}}
+ if(G.game==="siege"){const order=[];for(let k=0;k<4;k++)order.push(...shuffle([...Array(C.sents.length).keys()],r));G.order=order;G.si=0;G.picked=[];G.banks=order.map(s=>{const ans=tokens(C.sents[s]);const other=C.sents.filter((_,i)=>i!==s).flatMap(tokens).filter(t=>!ans.some(a=>a.toLowerCase()===t.toLowerCase()));return shuffle([...ans,...shuffle([...new Set(other)],r).slice(0,2)],r)})}
+ render();clearInterval(GT);GT=setInterval(gTick,100);
+}
+function gTick(){if(!G||G.phase!=="play"){clearInterval(GT);return}const el=Date.now()-G.t0;const left=Math.max(0,G.dur-el);const bar=$("#gbar"),tx=$("#gleft"),op=$("#goppsc");if(bar)bar.style.width=(100*left/G.dur)+"%";if(tx)tx.textContent=Math.ceil(left/1000)+"s";if(op&&G.mode==="bot"){const f=Math.min(1,el/G.dur);op.textContent=Math.round(G.oppFinal*f*(.92+.08*Math.sin(el/900)))}if(left<=0)endGame()}
+function gFlash(ok){const el=$("#gplay");if(el){el.classList.remove("flash-ok","flash-bad");void el.offsetWidth;el.classList.add(ok?"flash-ok":"flash-bad")}}
+function gScore(){const s=$("#gmysc");if(s)s.textContent=G.score}
+function endGame(){
+ clearInterval(GT);if(!G||G.phase!=="play")return;
+ if(G.game==="pair"&&G.ri>=5){G.score+=Math.round(Math.max(0,G.dur-(Date.now()-G.t0))/1000*3)}
+ const my=G.score;
+ if(G.mode==="local1"){G.p1=my;G.phase="handoff";render();return}
+ let their=null,res=null;
+ if(G.mode==="bot")their=G.oppFinal;
+ if(G.mode==="accept")their=G.target;
+ if(G.mode==="local2")their=G.p1;
+ if(their!==null)res=my>their?"win":my<their?"loss":"draw";
+ G.their=their;G.res=res;G.phase="result";
+ if(G.mode==="send"){const doc={from:CLOUD.uid,to:G.opp.uid,game:G.game,course:G.K,seed:G.seed,fromScore:my,toScore:null,done:false,created:Date.now()};qwrite(()=>CLOUD.db.collection("challenges").add(doc));S.battles++;questBump("battles",1);G.res="sent"}
+ else if(G.mode==="accept"){qwrite(()=>CLOUD.db.doc("challenges/"+G.cid).update({toScore:my,done:true}));S.seen["in:"+G.cid]=1}
+ if(G.mode==="local2"){SFX.win()}
+ else if(res){applyBattle(res,G.opp,G.game,my,their)}
+ if(res==="win"||G.mode==="local2"){SFX.win();confetti()}else if(res==="loss")SFX.lose();
+ save();publishPlayer();render();
+}
+function applyBattle(res,opp,game,my,their){
+ const ro=opp.rating||(opp.skill?800+opp.skill*400:1000);const ex=1/(1+Math.pow(10,(ro-S.rating)/400));const sc=res==="win"?1:res==="loss"?0:.5;const d=Math.round(32*(sc-ex));S.rating+=d;
+ if(res==="win")S.wins++;else if(res==="loss")S.losses++;else S.draws++;
+ S.battles++;questBump("battles",1);if(res==="win")questBump("wins",1);
+ const lv=res==="win"?30:res==="draw"?12:5;S.leaves+=lv;
+ S.log.unshift({name:opp.name,av:opp.av,game,my,their,res,d,t:Date.now()});S.log=S.log.slice(0,25);
+ if(G&&G.phase==="result"){G.dRating=d;G.lv=lv}
+ checkAch();
+}
+function gAnswerBlitz(i){if(G.phase!=="play")return;const q=G.q[G.qi];if(i===q.ans){G.combo++;G.correct++;G.score+=10+Math.min(G.combo,10);SFX.ok();gFlash(true)}else{G.combo=0;G.wrong++;SFX.bad();gFlash(false)}G.qi++;render()}
+function gMatch(side,i){
+ if(G.phase!=="play")return;const R=G.rounds[G.ri];const m=G.m;
+ if(side==="l"){m.l=i;SFX.tap();render();return}
+ if(m.l===null)return;const a=R.L[m.l],b=R.R[i];
+ if(a===b){m.done.push(a);G.score+=40;G.correct++;SFX.ok();m.l=null;if(m.done.length===5){G.ri++;G.m={l:null,done:[]};if(G.ri>=5){render();return endGame()}}}
+ else{G.score=Math.max(0,G.score-15);G.wrong++;SFX.bad();gFlash(false);m.l=null}
+ render();
+}
+function gFire(skip){
+ if(G.phase!=="play")return;const C=course(G.K);const s=G.order[G.si];const bank=G.banks[G.si];
+ if(!skip){const got=G.picked.map(i=>bank[i]).join(" ");const ans=tokens(C.sents[s]);if(normS(got)===normS(ans.join(" "))){G.score+=30+ans.length*2;G.correct++;SFX.ok();gFlash(true)}else{G.score=Math.max(0,G.score-10);G.wrong++;SFX.bad();gFlash(false);const p=$("#gplay");return p&&p.classList.add("shake")}}
+ G.si++;G.picked=[];render();
+}
+
+/* ================== VIEWS ================== */
+function topBar(){
+ regenShields();const K=S.course,unread=S.notifs.filter(n=>!n.read).length;
+ return `<div class="top"><button class="flagbtn" data-act="course-menu" aria-label="Switch course">${LANGS[K].flag}</button><div class="hud">
+ <button class="chip" data-act="streak-info" style="color:${S.lastDay===dayKey()?"#FFB627":"#5E6596"}">🔥 ${S.streak}</button>
+ <button class="chip" data-act="tab" data-t="quests">🍃 ${S.leaves}</button>
+ <button class="chip" data-act="shield-info" aria-label="${S.shields} shields">🛡️<span class="segs">${[...Array(SHIELD_MAX)].map((_,i)=>`<i class="${i<S.shields?"on":""}"></i>`).join("")}</span></button>
+ ${!navigator.onLine?`<span class="chip" title="Offline: progress syncs when you reconnect" style="color:#FFB627">📴</span>`:""}${UPDATE_READY?`<button class="chip" data-act="do-update" style="color:#3DDCFF" aria-label="Update ready">⬆️</button>`:""}<button class="chip" data-act="bell">🔔${unread?`<span class="badge">${unread}</span>`:""}</button></div></div>`;
+}
+function tabsBar(){const T=[["learn","🗺️","Map"],["league","🏆","League"],["arena","⚔️","Battle"],["quests","📜","Quests"],["me",S.avatar,"Me"]];return `<nav class="tabs">${T.map(([k,i,n])=>`<button class="${TAB===k?"on":""} ${k==="arena"?"mid":""}" data-act="tab" data-t="${k}" aria-label="${n}"><span>${i}</span>${k==="arena"?"":n}</button>`).join("")}</nav>`}
+function goalRing(){const p=Math.min(1,todayXp()/S.goal);const r=24,c=2*Math.PI*r;return `<svg class="ring-goal" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" stroke="#ffffff1a" stroke-width="7" fill="none"/><circle cx="29" cy="29" r="${r}" stroke="${p>=1?"#3DDCFF":"#FFB627"}" stroke-width="7" fill="none" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" stroke-linecap="round" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="13" fill="#F2F0FF">${p>=1?"✓":Math.round(p*100)+"%"}</text></svg>`}
+function viewLearn(){
+ const K=S.course,p=cs(K).prog;
+ let html=`<div class="card row" style="margin-bottom:16px">${goalRing()}<div class="grow"><div class="f" style="font-size:16px">Daily goal</div><div class="muted" style="font-size:13px">${todayXp()} / ${S.goal} XP today${boostOn()?" · <span class='pill hot'>2× XP</span>":""}</div></div><button class="btn sm plum" data-act="practice-go" ${learnedSet(K).length<4?"disabled":""}>💪 Drill</button></div>`;
+ const LAB={l0:"Recon",l1:"Skirmish",chest:"Supplies",l2:"Assault",review:"Drill",boss:"Boss"};
+ UNITS.forEach((U,ui)=>{
+  const got=Math.max(0,Math.min(6,p-ui*6));const locked=p<ui*6;
+  html+=`<div class="terr" style="--uc:${UCOL[ui]};${locked?"opacity:.55":""}"><div class="hd"><div><small>TERRITORY ${ui+1}</small><h3>${U.t}</h3><p>${U.d}</p></div><button class="tipbtn" data-act="tip" data-u="${ui}" aria-label="Field notes">📖</button></div><div class="cap"><i style="width:${100*got/6}%"></i></div><div class="muted" style="font-size:12px">${got===6?"🚩 Territory captured":`${got}/6 missions`}</div><div class="hexes">`;
+  [[0,1,2],[3,4,5]].forEach(r=>{html+=`<div class="hrow">`+r.map(ki=>{const k=NODE_KINDS[ki],idx=ui*6+ki,st=idx<p?"done":idx===p?"cur":"lock";const icon=st==="done"?(k==="chest"?"📭":"🚩"):st==="lock"?"🔒":{l0:"🔭",l1:"⚔️",chest:"🎁",l2:"💥",review:"🎯",boss:"👹"}[k];return `<div class="hexw ${st}"><button class="hex" data-act="node" data-i="${idx}" aria-label="${LAB[k]}">${icon}</button><div class="lab">${st==="cur"?"▶ "+LAB[k]:LAB[k]}</div></div>`}).join("")+`</div>`});
+  html+=`</div></div>`;
+ });
+ html+=`<div class="card center">${sloth("wow",90)}<h3>More territory coming</h3><p class="muted">Restaurant raids, verb wars and the Past Tense Gauntlet are next.</p></div>`;
+ return html;
+}
+function viewArena(){
+ const friends=Object.entries(CLOUD.players);const inbox=CLOUD.inbox.filter(c=>!c.done);const pend=CLOUD.outbox.filter(c=>!c.done);
+ let h=`<div class="card" style="background:linear-gradient(135deg,#2A1F5A,#3B1F45);border-color:#4A3A8A"><div class="row"><div style="font-size:44px">⚔️</div><div class="grow"><div class="f" style="font-size:22px">${rankTitle(S.rating)}</div><div style="opacity:.8">Battle rating ${S.rating}</div></div><div class="center"><div class="f" style="font-size:22px">${S.wins}-${S.losses}${S.draws?"-"+S.draws:""}</div><div style="opacity:.8;font-size:12px">W-L${S.draws?"-D":""}</div></div></div></div>`;
+ if(inbox.length){h+=`<div class="sect">🔥 Incoming challenges</div>`+inbox.map(c=>`<div class="card row"><div class="av">${CLOUD.players[c.from]?.avatar||"🙂"}</div><div class="grow"><div class="f">${esc(nameOf(c.from))}</div><div class="muted" style="font-size:13px">${GAMES[c.game].i} ${GAMES[c.game].n} · ${LANGS[c.course]?.flag||""} · Score to beat: <b>${c.fromScore}</b></div></div><button class="btn sm ok" data-act="accept" data-id="${c.id}">Fight</button></div>`).join("")}
+ const reqs=Object.keys(CLOUD.friends).filter(id=>friendState(id)==="in");const fr=Object.keys(CLOUD.friends).filter(id=>friendState(id)==="friends");
+ h+=`<div class="row" style="margin:22px 0 10px"><div class="sect grow" style="margin:0">👥 Friends</div>${CLOUD.uid?`<button class="btn sm teal" data-act="find-friends">🔍 Find</button>`:""}</div>`;
+ if(!CLOUD.uid){h+=`<div class="card row">${sloth("normal",70)}<div class="muted" style="font-size:14px">You're playing as a guest. Create a free account to add friends and battle them for real.<br><button class="btn sm" style="margin-top:8px" data-act="go-auth">Sign up / Log in</button></div></div>`}
+ else{
+  h+=reqs.map(id=>playerRow(id,CLOUD.players[id],"req")).join("");
+  if(!fr.length)h+=`<div class="card row">${sloth("normal",70)}<div class="grow"><div class="muted" style="font-size:14px">No battle buddies yet. Search for players or send an invite.</div><button class="btn sm" style="margin-top:8px" data-act="find-friends">Find friends</button></div></div>`;
+  else h+=fr.map(id=>playerRow(id,CLOUD.players[id])).join("");
+ }
+ if(pend.length)h+=`<div class="muted" style="font-size:13px;margin:-4px 0 10px">⏳ Waiting on: ${pend.map(c=>esc(nameOf(c.to))+" ("+GAMES[c.game].i+" "+c.fromScore+")").join(", ")}</div>`;
+ h+=`<div class="card row" style="border-color:#FF5A3C66"><div style="font-size:38px">📱</div><div class="grow"><div class="f">Pass &amp; Play</div><div class="muted" style="font-size:13px">Two players, one phone. Same questions, best score wins.</div></div><button class="btn sm teal" data-act="duel" data-kind="local">Play</button></div>`;
+ h+=`<div class="sect">🤖 Rivals</div>`+RIVALS.map((r,i)=>`<div class="card row"><div class="av">${r.av}</div><div class="grow"><div class="f">${r.name}</div><div class="muted" style="font-size:13px">“${r.taunt}” · ~${Math.round(800+r.skill*400)}</div></div><button class="btn sm ghost" data-act="duel" data-kind="bot" data-id="${i}">Fight</button></div>`).join("");
+ if(S.log.length)h+=`<div class="sect">📜 Battle log</div><div class="card">`+S.log.slice(0,10).map(l=>`<div class="row" style="padding:6px 0"><span>${l.av||"🙂"}</span><span class="grow">${esc(l.name)} <span class="muted" style="font-size:12px">${GAMES[l.game]?.i||""}</span></span><span class="f">${l.my}–${l.their}</span><span class="pill ${l.res==="win"?"live":l.res==="loss"?"hot":""}">${l.res}</span></div>`).join("")+`</div>`;
+ return h;
+}
+function viewLeague(){
+ const T=TIERS[S.tier],b=leagueBoard();const left=weekStart().getTime()+7*864e5-Date.now();
+ let h=`<div class="center" style="margin-bottom:10px"><div style="display:flex;justify-content:center;gap:8px;margin-bottom:10px">${TIERS.map((t,i)=>`<div style="font-size:${i===S.tier?44:26}px;opacity:${i<=S.tier?1:.3};filter:${i<=S.tier?"none":"grayscale(1)"}">${t.i}</div>`).join("")}</div><h2>${T.n} League</h2><p class="muted" style="margin:4px 0">Top 5 advance · ${fmtLeft(left)} left</p></div><div class="card" style="padding:8px">`;
+ b.forEach((x,i)=>{
+  if(i===5&&S.tier<TIERS.length-1)h+=`<div class="zone" style="color:var(--cyan)">▲ PROMOTION ZONE ▲</div>`;
+  if(i===12&&S.tier>0)h+=`<div class="zone" style="color:var(--mag)">▼ DEMOTION ZONE ▼</div>`;
+  const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1;
+  h+=`<div class="lb ${x.me?"me":""}"><div class="rk" style="color:${i<5?"#3DDCFF":i>=12?"#FF3D7F":"#959CC8"}">${medal}</div><div class="av">${x.av}</div><div class="grow f">${esc(x.name)}${x.real?` <span class="pill live">${CLOUD.friends[x.id]&&CLOUD.friends[x.id].status==="accepted"?"friend":"player"}</span>`:""}</div><div class="f">${x.xp} XP</div></div>`;
+ });
+ return h+`</div><p class="muted center" style="font-size:13px">Friends who use ${APP} this week appear in your league automatically.</p>`;
+}
+const SHOP=[{id:"freeze",i:"🧊",n:"Streak Freeze",d:"Protects your streak for one missed day",cost:200},{id:"refill",i:"🛡️",n:"Shield Refill",d:"Back to full shields",cost:350},{id:"boost",i:"⚡",n:"Double XP · 15 min",d:"Every XP counts twice",cost:100},{id:"o:headband",i:"🎽",n:"War Headband",d:"Outfit for Slomo",cost:300},{id:"o:shades",i:"🕶️",n:"Cool Shades",d:"Outfit for Slomo",cost:400},{id:"o:helmet",i:"⛑️",n:"Battle Helmet",d:"Outfit for Slomo",cost:600},{id:"o:party",i:"🥳",n:"Party Hat",d:"Outfit for Slomo",cost:250},{id:"o:crown",i:"👑",n:"Champion Crown",d:"Outfit for Slomo",cost:1500}];
+function viewQuests(){
+ ensureQuests();const left=new Date();left.setHours(24,0,0,0);
+ let h=`<div class="card row" style="background:linear-gradient(135deg,#3B2C86,#6B4BD8);border:0">${sloth("happy",80)}<div><h2>Daily Quests</h2><div style="opacity:.85">New quests in ${fmtLeft(left-Date.now())}</div></div></div>`;
+ h+=S.quests.list.map((q,i)=>{const done=q.p>=q.n;return `<div class="card"><div class="row"><div class="grow f" style="font-size:17px">${esc(q.t)}</div>${q.claimed?'<span class="pill live">claimed</span>':done?`<button class="btn sm ok" data-act="claim" data-i="${i}">Claim ${q.r} 🍃</button>`:`<span class="pill">${q.r} 🍃</span>`}</div><div class="row" style="margin-top:10px"><div class="prog grow"><i style="width:${Math.min(100,100*q.p/q.n)}%"></i></div><span class="muted" style="font-size:13px">${Math.min(q.p,q.n)}/${q.n}</span></div></div>`}).join("");
+ h+=`<div class="sect">🛒 Shop <span class="muted" style="font-size:15px">· you have ${S.leaves} 🍃</span></div>`;
+ h+=SHOP.map(it=>{const own=it.id.startsWith("o:")&&S.outfits.includes(it.id.slice(2));const wearing=own&&S.outfit===it.id.slice(2);const extra=it.id==="freeze"?` · owned ${S.freezes}/2`:"";return `<div class="card row"><div style="font-size:34px">${it.i}</div><div class="grow"><div class="f">${it.n}</div><div class="muted" style="font-size:13px">${it.d}${extra}</div></div>${own?`<button class="btn sm ${wearing?"ghost":"teal"}" data-act="wear" data-o="${wearing?"none":it.id.slice(2)}">${wearing?"Remove":"Wear"}</button>`:`<button class="btn sm" data-act="buy" data-id="${it.id}" ${S.leaves<it.cost||(it.id==="freeze"&&S.freezes>=2)?"disabled":""}>${it.cost} 🍃</button>`}</div>`}).join("");
+ return h;
+}
+function viewMe(){
+ const days=[...Array(7)].map((_,i)=>dayKey(i-6));const mx=Math.max(S.goal,...days.map(d=>S.xpDays[d]||0));
+ const words=COURSE_ORDER.reduce((a,k)=>a+(S.courses[k]?learnedSet(k).length:0),0);
+ const fr=Object.keys(CLOUD.friends).filter(id=>friendState(id)==="friends"),reqs=Object.keys(CLOUD.friends).filter(id=>friendState(id)==="in");
+ let h=`<div class="card" style="background:linear-gradient(135deg,#2A1F5A,#181C38);margin-top:6px"><div class="row"><div class="av" style="width:64px;height:64px;font-size:38px;border-radius:18px">${S.avatar}</div><div class="grow" style="min-width:0"><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.nick||"Warrior")}</h2><div style="color:var(--amber);font-weight:700">${S.handle?"@"+esc(S.handle):CLOUD.uid?`<button class="btn sm" data-act="edit-account">Claim username</button>`:"Guest"}</div><div class="muted" style="font-size:12px;margin-top:2px">${TIERS[S.tier].i} ${TIERS[S.tier].n} League · ${rankTitle(S.rating)} · ${fr.length} friend${fr.length===1?"":"s"}</div></div>${sloth(S.streak>0?"happy":"normal",64)}</div>
+ <div class="row" style="margin-top:12px;gap:8px">${CLOUD.uid?`<button class="btn sm ghost" style="flex:1" data-act="edit-account">✏️ Edit</button><button class="btn sm ghost" style="flex:1" data-act="logout">Log out</button>`+(window.LWAUTH&&LWAUTH.email().toLowerCase()===ADMIN_EMAIL?`</div><div class="row" style="margin-top:8px"><button class="btn sm plum" style="flex:1" data-act="admin-open">🛡️ Admin panel</button>`:"")+`<button class="btn sm teal" style="flex:1" data-act="find-friends">🔍 Find friends</button>`:`<button class="btn sm" style="flex:1" data-act="go-auth">Create account / Log in</button>`}</div></div>
+ <div class="grid2"><div class="tile"><span style="font-size:28px">🔥</span><div><b>${S.streak}</b><small>Day streak (best ${S.bestStreak})</small></div></div><div class="tile"><span style="font-size:28px">⚡</span><div><b>${S.xp}</b><small>Total XP</small></div></div><div class="tile"><span style="font-size:28px">⚔️</span><div><b>${S.wins}-${S.losses}</b><small>Battles · ${S.rating}</small></div></div><div class="tile"><span style="font-size:28px">📚</span><div><b>${words}</b><small>Words learned</small></div></div></div>
+ <div class="sect">This week</div><div class="card"><div class="wk">${days.map(d=>{const v=S.xpDays[d]||0;return `<div><i style="height:${Math.round(80*v/mx)}px;background:${v>=S.goal?"#3DDCFF":"#FFB627"}"></i>${"MTWTFSS"[(new Date(d+"T12:00").getDay()+6)%7]}</div>`}).join("")}</div></div>
+ ${CLOUD.uid?`<div class="sect">Friends ${reqs.length?`<span class="pill hot">${reqs.length} new</span>`:""}</div>${reqs.map(id=>playerRow(id,CLOUD.players[id],"req")).join("")}${fr.map(id=>playerRow(id,CLOUD.players[id],"list")).join("")||`<div class="card muted" style="font-size:14px">No friends yet. <button class="btn sm" data-act="find-friends">Find friends</button></div>`}<div class="card row" style="border-color:#FFB62766"><div style="font-size:30px">🎟️</div><div class="grow"><div class="f">Invite code: <span style="color:var(--amber)">@${esc(S.handle||"…")}</span></div><div class="muted" style="font-size:12px">You both get 100 🍃 when they join</div></div><button class="btn sm" data-act="copy-invite">Copy</button></div>`:""}
+ <div class="sect">Courses</div>${COURSE_ORDER.filter(k=>S.courses[k]).map(k=>{const p=cs(k).prog;return `<div class="card row"><span style="font-size:30px">${LANGS[k].flag}</span><div class="grow"><div class="f">${LANGS[k].name}${LANGS[k].sub?` <span class="muted" style="font-size:13px">(${LANGS[k].sub})</span>`:""}</div><div class="prog" style="margin-top:6px"><i style="width:${100*p/30}%;background:var(--cyan)"></i></div></div><span class="muted">${Math.round(100*p/30)}%</span></div>`}).join("")}
+ <div class="sect">Achievements</div><div class="ach">${ACH.map(a=>`<div class="${S.ach[a.id]?"":"no"}"><span>${a.i}</span><b class="f">${a.t}</b><br><span class="muted">${a.d}</span></div>`).join("")}</div>
+ <div class="sect">Settings</div><div class="card" style="padding:4px 16px">
+  <div class="set"><span>Avatar</span><button class="btn sm ghost" data-act="avatar-menu">${S.avatar} Change</button></div>
+  <div class="set"><span>Daily goal</span><select data-chg="goal">${[10,20,30,50].map(g=>`<option value="${g}" ${S.goal===g?"selected":""}>${g} XP · ${{10:"Casual",20:"Regular",30:"Serious",50:"Insane"}[g]}</option>`).join("")}</select></div>
+  ${canInstall()?`<div class="set"><span>Install app<br><small class="muted">Phone, tablet or computer</small></span>${isStandalone()?`<span class="pill live">Installed ✓</span>`:`<button class="btn sm teal" data-act="install-app">📲 Install</button>`}</div>`:""}
+  <div class="set"><span>App tour</span><button class="btn sm ghost" data-act="tour-replay">▶ Replay</button></div>
+  <div class="set"><span>Sound effects</span><button class="toggle ${S.settings.sound?"on":""}" data-act="toggle-sound" aria-label="Sound"></button></div>
+  <div class="set"><span>Daily reminder</span><input type="time" value="${S.settings.reminder}" data-chg="reminder"></div>
+  <div class="set"><span>Browser notifications</span><button class="toggle ${S.settings.browser?"on":""}" data-act="toggle-browser" aria-label="Browser notifications"></button></div>
+  <div class="set"><span class="muted" style="font-size:13px">${CLOUD.uid?"☁️ Signed in · progress syncs to every device":"💾 Guest · saved on this device only"}</span><button class="btn sm bad" data-act="reset">Reset</button></div>
+ </div>`;
+ return h;
+}
+/* --- lesson view --- */
+function viewLesson(){
+ const e=exCurrent(),C=course(L.K),tot=L.ex.length,fb=L.fb;
+ const prog=Math.round(100*L.i/tot);
+ let body="",q="";
+ const spk=(t)=>hasVoice(L.K)?`<button class="spk" data-act="speak" data-t="${esc(t)}" aria-label="Listen">🔊</button>`:"";
+ const tag=e.again?`<div class="pill hot" style="margin-bottom:6px">🔁 Previous mistake</div>`:"";
+ const optCls=i=>{let c="opt";if(fb){if(i===e.ans)c+=" right";else if(i===L.sel)c+=" wrong"}else if(i===L.sel)c+=" sel";return c};
+ if(e.type==="t2e"){q="What does this mean?";body=`<div class="bubble">${sloth("normal",76)}<div class="b row"><span class="big">${esc(C.words[e.c])}</span>${spk(C.words[e.c])}</div></div><div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.gloss[o])}</button>`).join("")}</div>`}
+ if(e.type==="e2t"){q=`How do you say “${esc(C.gloss[e.c])}”?`;body=`<div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.words[o])}</button>`).join("")}</div>`}
+ if(e.type==="pic"){q=`Select “${esc(C.words[e.c])}”`;body=`<div style="margin:-8px 0 14px">${spk(C.words[e.c])}</div><div class="opts pics">${e.opts.map((o,i)=>`<button class="${optCls(i)} pic" data-act="opt" data-i="${i}">${EMO[o]}${fb?`<span style="font-size:14px">${esc(C.words[o])}</span>`:""}</button>`).join("")}</div>`}
+ if(e.type==="listen"){q="Tap what you hear";body=`<button class="spk huge" data-act="speak" data-t="${esc(C.words[e.c])}">🔊</button><div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.words[o])}</button>`).join("")}</div>`}
+ if(e.type==="type"){q=`Write this in ${LANGS[L.K].name}`;body=`<div class="bubble">${sloth("normal",76)}<div class="b big">${esc(C.gloss[e.c])}</div></div><textarea id="tin" class="inp" placeholder="Type in ${LANGS[L.K].name}" autocapitalize="none" autocomplete="off" spellcheck="false" ${fb?"disabled":""}></textarea>${LANGS[L.K].chars?`<div class="chars">${[...LANGS[L.K].chars].map(c=>`<button data-act="char" data-c="${c}">${c}</button>`).join("")}</div>`:""}`}
+ if(e.type.startsWith("build")){q="Translate this sentence";const toT=e.type==="buildT";body=`<div class="bubble">${sloth("normal",76)}<div class="b row"><span style="font-size:19px">${esc(e.prompt)}</span>${toT?"":spk(e.prompt)}</div></div><div class="ansline">${L.picked.map((bi,pi)=>`<button class="tok pop" data-act="unpick" data-i="${pi}">${esc(e.bank[bi])}</button>`).join("")}</div><div class="bank">${e.bank.map((t,i)=>`<button class="tok ${L.picked.includes(i)?"used":""}" data-act="bank" data-i="${i}">${esc(t)}</button>`).join("")}</div>`}
+ if(e.type==="match"){q="Tap the matching pairs";if(!L.m){L.m={L:shuffle(e.cs),R:shuffle(e.cs),sl:null,sr:null,done:[],err:0}}const m=L.m;body=`<div class="match">${m.L.map((c,i)=>`<button class="opt ${m.done.includes(c)?"gone":""} ${m.sl===i?"sel":""}" data-act="mt" data-s="l" data-i="${i}">${esc(C.words[c])}</button><button class="opt ${m.done.includes(m.R[i])?"gone":""} ${m.sr===i?"sel":""}" data-act="mt" data-s="r" data-i="${i}">${esc(C.gloss[m.R[i]])}</button>`).join("")}</div>`}
+ const foot=fb?`<div class="lfoot ${fb.ok?"ok":"bad"}"><div class="row"><span class="stampt">${fb.ok?"HIT!":"MISS"}</span><div class="grow" style="text-align:right">${sloth(fb.ok?"happy":"sad",56)}</div></div><div class="fbt">${esc(fb.title)}</div>${!fb.ok||fb.note?`<div style="font-size:16px;color:${fb.ok?"#3DDCFF":"#FF7FA6"}">${esc(fb.note||fb.ans)}</div>`:""}<button class="btn ${fb.ok?"ok":"bad"}" style="margin-top:12px" data-act="cont">Continue</button></div>`
+  :e.type==="match"?`<div class="lfoot"><button class="btn ghost" data-act="skipmatch" style="opacity:.6">Can't match? Skip</button></div>`
+  :`<div class="lfoot"><button class="btn ${canCheck()?"ok":""}" data-act="check" ${canCheck()?"":"disabled"}>Check</button></div>`;
+ return `<div class="lesson"><div class="lhead"><button style="font-size:24px;color:#5E6596" data-act="quit" aria-label="Quit">✕</button><div class="ticks">${L.ex.map((_,i)=>`<i class="${i<L.i?"d":i===L.i?"n":""}"></i>`).join("")}</div>${L.combo>=3?`<span class="f" style="color:#FFB627">🔥${L.combo}</span>`:""}<span class="f" style="color:#3DDCFF">🛡️${L.kind==="practice"?"∞":S.shields}</span></div><div class="lbody">${tag}<h2 class="q">${q}</h2>${body}</div>${foot}</div>`;
+}
+/* --- game view --- */
+function viewGame(){
+ const g=GAMES[G.game],me={name:G.names?.[0]||S.nick||"You",av:S.avatar},op=G.opp;
+ if(G.phase==="vs"||G.phase==="count"){
+  const opName=G.mode==="local1"?(G.names?.[1]||"Player 2"):op.name;
+  const who=G.mode==="local2"?{name:G.names[1],av:"🎮"}:me;
+  return `<div class="screen" style="background:radial-gradient(120% 70% at 50% 0%,${g.c}88,#0F1226 65%);color:#fff"><div class="sc"><div class="f" style="font-size:16px;letter-spacing:2px;opacity:.85">${g.i} ${g.n.toUpperCase()} · ${LANGS[G.K].flag}</div>
+  <div class="vs"><div class="p"><div class="av">${who.av}</div>${esc(who.name)}</div><div class="vstxt">${G.phase==="count"?G.cd:"VS"}</div><div class="p"><div class="av">${G.mode.startsWith("local")?"🎮":op.av}</div>${esc(G.mode==="local2"?G.names[0]:opName)}</div></div>
+  <p style="opacity:.85;max-width:300px">${G.mode==="bot"?`“${esc(op.taunt||"")}”`:G.mode==="accept"?`Score to beat: <b>${G.target}</b>`:G.mode==="local2"?`${esc(G.names[1])}, beat <b>${G.p1}</b>!`:g.d}</p>${sloth(G.phase==="count"?"wow":"normal",110)}</div></div>`;
+ }
+ if(G.phase==="handoff")return `<div class="screen"><div class="sc">${sloth("wow",120)}<h1 style="margin:10px 0">${esc(G.names[0])} scored ${G.p1}!</h1><p class="muted" style="font-size:18px">Pass the phone to <b>${esc(G.names[1])}</b>. No peeking 👀</p></div><div class="sf"><button class="btn teal" data-act="handoff">${esc(G.names[1])} is ready</button></div></div>`;
+ if(G.phase==="result"){
+  const win=G.res==="win",draw=G.res==="draw";
+  let title,mood,sub="";
+  if(G.res==="sent"){title="Challenge sent!";mood="happy";sub=`You scored <b>${G.score}</b>. We'll notify you when ${esc(op.name)} plays.`}
+  else if(G.mode==="local2"){const w=G.score>G.p1?G.names[1]:G.score<G.p1?G.names[0]:null;title=w?`${esc(w)} wins!`:"It's a draw!";mood="happy";sub=`${esc(G.names[0])}: <b>${G.p1}</b> · ${esc(G.names[1])}: <b>${G.score}</b>`}
+  else{title=win?"VICTORY!":draw?"Draw!":"Defeat";mood=win?"happy":draw?"normal":"sad";sub=`<div class="vs" style="margin:14px 0"><div class="p"><div class="av">${me.av}</div>${G.score}</div><div class="f" style="font-size:26px">–</div><div class="p"><div class="av">${op.av}</div>${G.their}</div></div>${G.dRating!=null?`<span class="pill ${G.dRating>=0?"live":"hot"}">${G.dRating>=0?"+":""}${G.dRating} rating</span> <span class="pill live">+${G.lv} 🍃</span>`:""}<p class="muted">${win?pick(SLOMO_LINES.cheer):draw?"Evenly matched. Rematch?":pick(SLOMO_LINES.wrong)}</p>`}
+  return `<div class="screen"><div class="sc">${sloth(mood,130)}<h1 style="margin:8px 0;color:${win?"#3DDCFF":G.res==="loss"?"#FF3D7F":"#F2F0FF"}">${title}</h1><div>${sub}</div><p class="muted" style="font-size:13px">${G.correct} hits · ${G.wrong} misses</p></div><div class="sf stack">${G.mode==="bot"||G.mode==="local2"?`<button class="btn" data-act="rematch">Rematch</button>`:""}<button class="btn ghost" data-act="gdone">Back to Arena</button></div></div>`;
+ }
+ // play
+ const C=course(G.K);let body="";
+ const hud=`<div class="ghud"><button style="font-size:24px;color:#5E6596" data-act="gquit" aria-label="Quit">✕</button><div class="grow row"><div class="av" style="width:36px;height:36px;font-size:20px">${G.mode==="local2"?"🎮":S.avatar}</div><span class="score" id="gmysc">${G.score}</span></div><span class="f" id="gleft" style="font-size:18px">${GAMES[G.game].dur}s</span><div class="grow row" style="justify-content:flex-end">${G.mode==="bot"?`<span class="score" id="goppsc">0</span><div class="av" style="width:36px;height:36px;font-size:20px">${op.av}</div>`:G.mode==="send"?`<span class="muted f">vs ${esc(op.name)}</span>`:G.mode==="local1"?`<span class="muted f">${esc(G.names[0])}'s turn</span>`:`<span class="muted f">🎯 ${G.mode==="accept"?G.target:G.p1}</span>`}</div></div><div class="timer"><i id="gbar" style="width:100%"></i></div>`;
+ if(G.game==="blitz"){const qq=G.q[G.qi];const prompt=qq.dir?C.words[qq.c]:C.gloss[qq.c];body=`<div class="center" style="margin:22px 0"><div class="muted f">${qq.dir?"Translate to "+C.baseName:"Translate to "+LANGS[G.K].name}</div><div class="big" style="font-size:36px;margin:10px 0">${esc(prompt)}</div>${G.combo>=3?`<span class="pill hot">🔥 ${G.combo} streak · +${10+Math.min(G.combo,10)}</span>`:""}</div><div class="opts pics">${qq.opts.map((o,i)=>`<button class="opt" style="justify-content:center;min-height:76px;text-align:center" data-act="gopt" data-i="${i}">${esc(qq.dir?C.gloss[o]:C.words[o])}</button>`).join("")}</div>`}
+ if(G.game==="pair"){const R=G.rounds[Math.min(G.ri,4)],m=G.m;body=`<div class="center muted f" style="margin:14px 0">Round ${Math.min(G.ri+1,5)} / 5</div><div class="match">${R.L.map((c,i)=>`<button class="opt ${m.done.includes(c)?"gone":""} ${m.l===i?"sel":""}" data-act="gmt" data-s="l" data-i="${i}">${esc(C.words[c])}</button><button class="opt ${m.done.includes(R.R[i])?"gone":""}" data-act="gmt" data-s="r" data-i="${i}">${esc(C.gloss[R.R[i]])}</button>`).join("")}</div><p class="muted center" style="font-size:13px">Tap a ${LANGS[G.K].name} word, then its match</p>`}
+ if(G.game==="siege"){const s=G.order[G.si],bank=G.banks[G.si];body=`<div class="bubble" style="margin-top:14px">${sloth("normal",64)}<div class="b">${esc(C.sgloss[s])}</div></div><div class="ansline">${G.picked.map((bi,pi)=>`<button class="tok" data-act="gunpick" data-i="${pi}">${esc(bank[bi])}</button>`).join("")}</div><div class="bank">${bank.map((t,i)=>`<button class="tok ${G.picked.includes(i)?"used":""}" data-act="gpick" data-i="${i}">${esc(t)}</button>`).join("")}</div><div class="row" style="margin-top:22px"><button class="btn ghost" style="flex:1" data-act="gskip">Skip</button><button class="btn" style="flex:2" data-act="gfire" ${G.picked.length?"":"disabled"}>🔥 Fire</button></div>`}
+ return `<div class="lesson">${hud}<div class="lbody" id="gplay">${body}</div></div>`;
+}
+/* --- screens --- */
+function viewScreen(){
+ const s=SCREEN;
+ if(s.type==="complete"){
+  const rankNow=leagueBoard().findIndex(x=>x.me);const moved=s.rankBefore>rankNow;
+  return `<div class="screen"><div class="sc">${sloth("happy",140)}<h1 style="color:#FFB627;margin:6px 0">${s.unitDone?"Unit conquered!":s.perfect?"Flawless victory!":"Lesson complete!"}</h1><p class="muted">${pick(SLOMO_LINES.cheer)}</p>
+  <div class="stats3"><div class="stat" style="border-color:#FFC23D"><b style="background:#FFC23D">TOTAL XP</b><div>⚡${s.xp}</div></div><div class="stat" style="border-color:#1FB57A"><b style="background:#1FB57A">${s.acc===100?"PERFECT":"ACCURACY"}</b><div>🎯${s.acc}%</div></div><div class="stat" style="border-color:#12A5B5"><b style="background:#12A5B5">SPEED</b><div>⏱${Math.floor(s.secs/60)}:${pad(s.secs%60)}</div></div></div>
+  <p style="margin-top:16px">+${s.leaves} 🍃 ${moved?`· <span style="color:#13865A">League: up to #${rankNow+1}!</span>`:""}</p></div><div class="sf"><button class="btn" data-act="screen-next">Continue</button></div></div>`;
+ }
+ if(s.type==="streak")return `<div class="screen"><div class="sc"><div style="font-size:110px" class="pop">🔥</div><h1 style="font-size:64px;color:#FFB627">${S.streak}</h1><h2>day streak!</h2><div class="row" style="justify-content:center;gap:6px;margin:18px 0">${[...Array(7)].map((_,i)=>{const d=dayKey(i-6);const on=S.xpDays[d]>0;return `<div style="width:34px;height:34px;border-radius:50%;background:${on?"#FF5A3C":"#ffffff1a"};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">${"MTWTFSS"[(new Date(d+"T12:00").getDay()+6)%7]}</div>`}).join("")}</div><p class="muted">${S.streak===1?"Day one of your campaign. Come back tomorrow to keep it alive!":`Practice every day to keep ${MASCOT} from crying.`}</p></div><div class="sf"><button class="btn" data-act="screen-done">Keep fighting</button></div></div>`;
+ if(s.type==="chest")return `<div class="screen"><div class="sc"><div style="font-size:120px" class="pop">🎁</div><h1>+${s.amt} 🍃</h1><p class="muted">Supply drop secured!</p>${sloth("wow",100)}</div><div class="sf"><button class="btn ok" data-act="screen-done">Collect</button></div></div>`;
+ if(s.type==="league"){const m=S.leagueMsg;return `<div class="screen"><div class="sc"><div style="font-size:100px" class="pop">${TIERS[m.tier].i}</div><h1>${m.tier>m.old?"Promoted!":m.tier<m.old?"Demoted…":"League held"}</h1><p class="muted">You finished #${m.rank} last week. Welcome to the ${TIERS[m.tier].n} League.</p>${sloth(m.tier>=m.old?"happy":"sad",110)}</div><div class="sf"><button class="btn" data-act="league-ok">Let's go</button></div></div>`}
+ return "";
+}
+function viewOnboard(){
+ const st=OB.step;let inner="",foot="";
+ if(st===0){inner=`${sloth("happy",170)}<div class="logo">${APP.toUpperCase()}</div><p style="font-size:19px;max-width:300px">Learn languages. Battle your friends. Become the best.</p><p class="muted">Hi, I'm ${MASCOT}. I'm slow, but you won't be.</p>`;foot=`<button class="btn" data-act="ob-next">Get started</button>`}
+ if(st===1){inner=`<h2 style="margin-bottom:16px">What do you want to learn?</h2><div class="langgrid" style="width:100%">${COURSE_ORDER.map(k=>`<button class="lang ${OB.lang===k?"sel":""}" data-act="ob-lang" data-k="${k}"><span class="fl">${LANGS[k].flag}</span><span class="f">${LANGS[k].name}</span>${LANGS[k].sub?`<br><span class="muted" style="font-size:12px">${LANGS[k].sub}</span>`:""}</button>`).join("")}</div>`;foot=`<button class="btn" data-act="ob-next" ${OB.lang?"":"disabled"}>Continue</button>`}
+ if(st===2){inner=`${sloth("normal",110)}<h2 style="margin:8px 0 16px">Pick a daily goal</h2><div class="opts" style="width:100%">${[[10,"Casual","5 min/day"],[20,"Regular","10 min/day"],[30,"Serious","15 min/day"],[50,"Insane","20+ min/day"]].map(([g,n,d])=>`<button class="opt ${S.goal===g?"sel":""}" data-act="ob-goal" data-g="${g}"><span class="grow f">${n}</span><span class="muted">${d}</span></button>`).join("")}</div>`;foot=`<button class="btn" data-act="ob-next">Continue</button>`}
+ if(st===3){
+  const waiting=window.claude&&!CLOUD.done;
+  inner=`<h2 style="margin-bottom:4px">${CLOUD.uid?"Set up your profile":"Choose your warrior"}</h2><p class="muted" style="margin:0 0 14px">Pick your warrior${CLOUD.uid?" and a username friends can find":""}.</p><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%">${AVATARS.map(a=>`<button class="lang ${S.avatar===a?"sel":""}" style="font-size:26px;padding:6px 0;border-radius:12px" data-act="ob-av" data-a="${a}">${a}</button>`).join("")}</div>
+  <div style="width:100%;text-align:left;margin-top:14px" class="stack"><input id="obnick" type="text" placeholder="Display name" maxlength="16" value="${esc(S.nick)}" style="width:100%;font-size:17px">
+  ${CLOUD.uid?`<div class="row" style="gap:6px"><span class="f" style="font-size:20px">@</span><input id="hin" type="text" placeholder="username" maxlength="17" value="${esc(OB.h)}" autocapitalize="none" autocomplete="off" spellcheck="false" style="flex:1;font-size:17px"></div><div id="hstat" class="muted" style="font-size:13px;min-height:18px"></div><input id="obinv" type="text" placeholder="Invite code (optional), e.g. @robin" value="${esc(OB.inv)}" autocapitalize="none" style="width:100%;font-size:15px"><p class="muted" style="font-size:12px;margin:0">☁️ Signed in as ${esc(window.LWAUTH?LWAUTH.email():"")}. Your progress syncs to every device.</p>`
+   :waiting?`<p class="muted center">Connecting to your account…</p>`
+   :`<p class="muted" style="font-size:13px">💾 You're playing as a guest on this device. You can create an account any time from your profile.</p>`}</div>`;
+  foot=`<button class="btn" data-act="ob-next" ${waiting?"disabled":""}>Continue</button>`}
+ if(st===4){inner=`${sloth("wow",130)}<h2 style="margin:8px 0">Want reminders?</h2><p class="muted" style="max-width:300px">${MASCOT} will nudge you to protect your streak, and ping you when friends challenge you.</p>`;foot=`<div class="stack"><button class="btn ok" data-act="ob-notif">Yes, remind me</button><button class="btn ghost" data-act="ob-finish">Maybe later</button></div>`}
+ return `<div class="screen"><div class="sc">${inner}</div><div class="sf">${foot}</div></div>`;
+}
+const AVATARS=["🦊","🐼","🐯","🦁","🐸","🐵","🦉","🐙","🦄","🐲","🐺","🐨"];
+
+
+
+/* ================== INSTALL AS AN APP ================== */
+let DEFERRED_INSTALL=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFERRED_INSTALL=e;softRender()});
+window.addEventListener("appinstalled",()=>{DEFERRED_INSTALL=null;S.installed=true;save();toast("📲","Installed!",`${APP} is now on your home screen.`);softRender()});
+function isStandalone(){try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||navigator.standalone===true}catch(e){return false}}
+function canInstall(){return !!window.LW_FB&&location.protocol.startsWith("http")}   // only the self-hosted build is installable
+function devicePlatform(){const u=navigator.userAgent||"";if(/iPhone|iPad|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return"ios";if(/Android/.test(u))return"android";if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Edg|Firefox/.test(u))return"macsafari";if(/Firefox/.test(u))return"firefox";return"desktop"}
+async function doInstall(){
+ if(isStandalone()){toast("✅","Already installed",`You're using the ${APP} app right now.`);return}
+ if(DEFERRED_INSTALL){const ev=DEFERRED_INSTALL;DEFERRED_INSTALL=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==="accepted"){S.installed=true;save()}}catch(e){}afterInstallStep();return}
+ MODAL=installHelp();render();
+}
+function installHelp(){
+ const pf=devicePlatform();
+ const step=(n,t)=>`<div class="row" style="align-items:flex-start;padding:8px 0"><div class="av" style="width:30px;height:30px;font-size:14px;border-radius:9px;color:var(--amber);font-weight:700">${n}</div><div class="grow" style="font-size:15px;padding-top:4px">${t}</div></div>`;
+ const box=(title,steps)=>`<div class="card" style="padding:12px 14px"><div class="f" style="margin-bottom:4px">${title}</div>${steps.map((t,i)=>step(i+1,t)).join("")}</div>`;
+ let body="";
+ if(pf==="ios")body=box("iPhone / iPad",["Open this page in <b>Safari</b> (or Chrome).","Tap the <b>Share</b> button <span style='font-size:18px'>⎙</span> (the square with an arrow pointing up).","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>. Lingwar appears on your home screen like any app."]);
+ else if(pf==="android")body=box("Android",["In <b>Chrome</b>, tap the <b>⋮</b> menu (top right).","Tap <b>Install app</b> (or <b>Add to Home screen</b>).","Tap <b>Install</b>."])+box("Samsung Internet",["Tap the <b>☰</b> menu, then <b>Add page to</b>, then <b>Home screen</b>."]);
+ else if(pf==="macsafari")body=box("Mac (Safari)",["In the menu bar, choose <b>File → Add to Dock</b>.","Click <b>Add</b>. Lingwar opens in its own window from the Dock."]);
+ else if(pf==="firefox")body=`<p class="muted" style="font-size:14px">Firefox on computers can't install web apps. Open this page in <b>Chrome</b> or <b>Edge</b>, then:</p>`+box("Chrome / Edge",["Click the <b>install icon</b> at the right end of the address bar.","Click <b>Install</b>."]);
+ else body=box("Chrome",["Click the <b>install icon</b> <span style='font-size:16px'>⊕</span> at the right end of the address bar,","or open the <b>⋮</b> menu → <b>Cast, save and share</b> → <b>Install page as app</b>.","Click <b>Install</b>."])+box("Edge",["Click the <b>⋯</b> menu → <b>Apps</b> → <b>Install this site as an app</b>."]);
+ return `<div class="center">${sloth("wow",90)}<h2 style="margin:6px 0">Install ${APP}</h2><p class="muted" style="margin:0 0 12px">It's free, takes 10 seconds, works offline and updates itself.</p></div>${body}<button class="btn" data-act="install-done">Got it</button>`;
+}
+function afterInstallStep(){if(TOUR&&TOUR_STEPS[TOUR.i]&&TOUR_STEPS[TOUR.i].install){TOUR.i++;}render()}
+
+/* ================== GUIDED TOUR ================== */
+const TOUR_STEPS=[
+ {t:null,h:`Welcome to ${APP}!`,b:`I'm ${MASCOT}, your coach. Let me show you around. It takes 30 seconds.`},
+ {t:".flagbtn",h:"Your languages",b:"Tap the flag to switch courses. Train in as many languages as you like."},
+ {t:'.hud [data-act="streak-info"]',h:"Your streak 🔥",b:"Finish one lesson a day to grow your streak. Miss a day and it resets, unless you own a Streak Freeze."},
+ {t:'.hud [data-t="quests"]',h:"Leaves 🍃",b:"The currency. Earn leaves from lessons, quests and battles, then spend them in the shop."},
+ {t:'.hud [data-act="shield-info"]',h:"Shields 🛡️",b:"Each mistake in a lesson costs one. They refill over time, or you can practise to earn one back."},
+ {t:'.hud [data-act="bell"]',h:"Alerts 🔔",b:"Friend requests, battle challenges, reminders and achievements show up here."},
+ {t:"#main .card",h:"Daily goal",b:"Fill this ring every day. Drill reviews the words you get wrong the most."},
+ {t:".hexw.cur",h:"Your next mission",b:"Each territory has 6 missions: lessons, a supply drop 🎁, a drill and a boss 👹. Capture all six to plant your flag 🚩."},
+ {t:".terr .tipbtn",h:"Field notes 📖",b:"Grammar tips and the full word list for each territory. Read them before a boss fight."},
+ {t:'nav [data-t="league"]',h:"Leagues 🏆",b:"Every XP you earn counts toward your weekly league. Finish in the top 5 to get promoted, all the way up to Legend."},
+ {t:'nav [data-t="arena"]',h:"Battle ⚔️",b:"Challenge friends to Word Blitz, Pair Brawl or Sentence Siege. You can also fight rivals, or play Pass & Play on one phone."},
+ {t:'nav [data-t="quests"]',h:"Quests & shop 📜",b:"Three new quests every day, plus a shop for streak freezes, XP boosts and outfits for me."},
+ {t:'nav [data-t="me"]',h:"Your profile",b:"Your stats, achievements, friends, invite code and settings. You can replay this tour from Settings."},
+ {t:null,install:true,h:"Install the app 📲",b:"Put Lingwar on your home screen. It opens full-screen, works offline and updates itself. Totally optional."},
+ {t:null,h:"You're ready, warrior!",b:"Tap the glowing hexagon to start your first mission. Good luck!",end:true}
+];
+let TOUR=null;
+function startTour(){TAB="learn";SCREEN=null;MODAL=null;TOUR={i:0};render.resetScroll=true;render()}
+function tourVisible(){return TOUR&&S.onboarded&&!L&&!G&&!SCREEN&&!MODAL&&TAB==="learn"}
+function drawTour(){
+ const old=document.getElementById("tour");if(old)old.remove();if(!tourVisible())return;
+ const skipInstall=()=>!canInstall()||isStandalone()||S.installed;
+ while(TOUR_STEPS[TOUR.i]&&TOUR_STEPS[TOUR.i].install&&skipInstall())TOUR.i+=(TOUR.dir||1)<0&&TOUR.i>0?-1:1;
+ let st=TOUR_STEPS[TOUR.i],el=st.t?document.querySelector(st.t):null;
+ let guard=0;while(st.t&&!el&&guard++<20){TOUR.i+=TOUR.dir||1;if(TOUR.i<0||TOUR.i>=TOUR_STEPS.length){TOUR.i=TOUR_STEPS.length-1}st=TOUR_STEPS[TOUR.i];el=st.t?document.querySelector(st.t):null}
+ const app=$("#app");if(el&&el.closest("#main"))el.scrollIntoView({block:"center"});
+ const ar=app.getBoundingClientRect(),r=el?el.getBoundingClientRect():null,pad=8;
+ const spot=r?`left:${r.left-ar.left-pad}px;top:${r.top-ar.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`:`left:50%;top:45%;width:0;height:0`;
+ const upper=r?(r.top-ar.top+r.height/2<ar.height/2):true;
+ const pos=r?(upper?`top:${Math.min(r.bottom-ar.top+pad+14,ar.height-230)}px`:`bottom:${Math.min(ar.bottom-r.top+pad+14,ar.height-230)}px`):`top:50%;transform:translateY(-50%)`;
+ const w=document.createElement("div");w.id="tour";w.className="tourwrap";
+ w.innerHTML=`<div class="spot" style="${spot}"></div><div class="coach ${r?"":"pop"}" style="${pos}"><div class="row" style="align-items:flex-start">${sloth(st.end?"happy":TOUR.i===0?"wow":"normal",64)}<div class="grow"><div class="f" style="font-size:18px">${esc(st.h)}</div><div class="muted" style="font-size:14px;margin-top:4px;line-height:1.35">${esc(st.b)}</div></div></div><div class="dots" style="margin-top:12px;display:flex;flex-wrap:nowrap">${TOUR_STEPS.map((_,i)=>`<i class="${i===TOUR.i?"on":""}"></i>`).join("")}</div><div class="row" style="margin-top:8px;gap:6px;justify-content:flex-end;flex-wrap:wrap">${TOUR.i>0&&!st.end?`<button class="muted" style="padding:8px" data-act="tour-back">Back</button>`:""}${!st.end?`<button class="muted" style="padding:8px" data-act="tour-skip">Skip</button>`:""}${st.install?`<button class="btn sm teal" data-act="install-app">📲 Install</button>`:""}<button class="btn sm ${st.install?"ghost":""}" data-act="tour-next">${TOUR.i===0?"Let's go":st.end?"Start fighting":st.install?"Later":"Next"}</button></div></div>`;
+ app.appendChild(w);
+}
+function endTour(){TOUR=null;S.tourDone=true;save();render();const h=document.querySelector(".hexw.cur");if(h)h.scrollIntoView({block:"center",behavior:"smooth"})}
+window.addEventListener("resize",()=>{if(TOUR)drawTour()});
+
+
+/* ================== AUTH (Firebase) ================== */
+let AUTH={ready:false,configured:false,uid:null,mode:"signup",err:"",busy:false,info:""};
+try{const inv=new URLSearchParams(location.search).get("invite");if(inv)OB.inv="@"+inv.replace(/[^a-zA-Z0-9_]/g,"")}catch(e){}
+function needAuth(){return AUTH.configured&&!AUTH.uid&&!S.guest}
+function viewAuth(){
+ const up=AUTH.mode==="signup";
+ return `<div class="screen"><div class="sc" style="justify-content:flex-start;padding-top:calc(40px + var(--sat))">${sloth(up?"happy":"normal",120)}<div class="logo">${APP.toUpperCase()}</div><p class="muted" style="margin:0 0 18px">Learn languages. Battle your friends. Become the best.</p>
+ <div class="row" style="width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px"><button class="grow f" style="padding:10px;border-radius:10px;${up?"background:var(--panel2)":"color:var(--muted)"}" data-act="auth-tab" data-m="signup">Sign up</button><button class="grow f" style="padding:10px;border-radius:10px;${!up?"background:var(--panel2)":"color:var(--muted)"}" data-act="auth-tab" data-m="login">Log in</button></div>
+ <form id="authf" class="stack" style="width:100%;text-align:left" onsubmit="event.preventDefault();A['auth-submit']()">
+  <input id="au-e" type="email" placeholder="Email" autocomplete="email" value="${esc(AUTH.em||"")}" style="width:100%;font-size:17px" required>
+  <input id="au-p" type="password" placeholder="Password${up?" (6+ characters)":""}" autocomplete="${up?"new-password":"current-password"}" value="${esc(AUTH.pw||"")}" style="width:100%;font-size:17px" required>
+  ${up?`<input id="au-p2" type="password" placeholder="Confirm password" autocomplete="new-password" style="width:100%;font-size:17px" required>`:""}
+  ${AUTH.err?`<div style="color:var(--mag);font-size:14px">${esc(AUTH.err)}</div>`:""}${AUTH.info?`<div style="color:var(--cyan);font-size:14px">${esc(AUTH.info)}</div>`:""}
+  <button class="btn" type="submit" ${AUTH.busy?"disabled":""}>${AUTH.busy?"…":up?"Create account":"Log in"}</button>
+ </form>
+ <div class="row" style="width:100%;margin:14px 0;color:var(--muted);font-size:12px"><div class="grow" style="height:1px;background:var(--line)"></div>OR<div class="grow" style="height:1px;background:var(--line)"></div></div>
+ <button class="btn ghost" data-act="auth-google" ${AUTH.busy?"disabled":""}><span style="font-family:'Space Grotesk';font-weight:700;text-transform:none">G&nbsp; Continue with Google</span></button>
+ <div class="row" style="justify-content:space-between;width:100%;margin-top:16px;font-size:14px">${up?"<span></span>":`<button class="muted" data-act="auth-reset">Forgot password?</button>`}<button class="muted" data-act="auth-guest">Play as guest →</button></div>
+ </div></div>`;
+}
+const AUTH_ERR={"auth/email-already-in-use":"That email already has an account. Try logging in.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"No account with that email.","auth/weak-password":"Password needs at least 6 characters.","auth/invalid-email":"That email doesn't look right.","auth/too-many-requests":"Too many tries. Wait a minute and try again.","auth/popup-closed-by-user":"Google sign-in was closed.","auth/network-request-failed":"No connection. Check your internet."};
+function authErr(e){return AUTH_ERR[e&&e.code]||"Something went wrong. Try again."}
+window.addEventListener("lw-auth",async e=>{
+ const d=e.detail||{};AUTH.ready=true;AUTH.configured=!!d.configured;AUTH.err0=!!d.error;
+ if(d.uid){
+  AUTH.uid=d.uid;AUTH.busy=false;AUTH.err="";AUTH.pw="";
+  if(S.uid&&S.uid!==d.uid){S=structuredClone(DEF)}   // different account on this device
+  S.uid=d.uid;S.guest=false;
+  CLOUD.done=false;render();await initCloud();lastTouch=0;touchAccount(true);
+ }else{AUTH.uid=null;CLOUD.done=true;render()}
+});
+setTimeout(()=>{if(!AUTH.ready){AUTH.ready=true;AUTH.configured=false;CLOUD.done=true;render()}},9000);
+
+
+/* ================== OFFLINE & UPDATES ================== */
+let UPDATE_READY=false;
+function safeToReload(){return !L&&!G&&!MODAL&&!ADM.on&&(!SCREEN||SCREEN.type==="league")}
+async function checkUpdate(){
+ if(!navigator.onLine||!location.protocol.startsWith("http"))return;
+ try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  if(j.v&&j.v!==window.APP_VERSION){UPDATE_READY=true;
+   try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(e){}
+   if(safeToReload())doUpdate();else{toast("⬆️","Update ready","Tap ⬆️ at the top when you finish this round.");softRender()}}
+ }catch(e){}
+}
+function doUpdate(){try{sessionStorage.setItem("lw_updated","1")}catch(e){}save();location.reload()}
+window.addEventListener("online",()=>{toast("📶","Back online","Syncing your progress…");if(AUTH.ready&&!AUTH.configured&&AUTH.err0&&safeToReload()){location.reload();return}checkUpdate();touchAccount();softRender()});
+window.addEventListener("offline",()=>{toast("📴","You're offline","Keep playing. Everything syncs when you reconnect.");softRender()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkUpdate();touchAccount()}});
+setInterval(checkUpdate,30*60*1000);
+setTimeout(checkUpdate,4000);
+try{if(sessionStorage.getItem("lw_updated")){sessionStorage.removeItem("lw_updated");setTimeout(()=>toast("✨",APP+" updated","You're on the latest version."),800)}}catch(e){}
+
+/* ================== ACCOUNT RECORD (for the admin panel) ================== */
+const ADMIN_EMAIL="robin.calamatta@gmail.com";
+let lastTouch=0,acctSub=null;
+async function touchAccount(force){
+ if(!CLOUD.db||!CLOUD.uid||!window.LWAUTH)return;
+ if(!force&&Date.now()-lastTouch<10*60*1000)return;lastTouch=Date.now();
+ const ref=CLOUD.db.doc("accounts/"+CLOUD.uid);let d=null;
+ try{const sn=await ref.get();d=sn.exists?sn.data():null}catch(e){}
+ if(d&&(d.disabled||d.deleted)){AUTH.blocked=d.deleted?"deleted":"disabled";render();return}
+ const body={uid:CLOUD.uid,email:LWAUTH.email(),lastSeen:Date.now(),handle:S.handle||"",display:S.nick||""};if(!d||!d.created)body.created=Date.now();
+ try{await ref.merge(body)}catch(e){}
+ if(!acctSub)acctSub=ref.onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(x&&(x.disabled||x.deleted)){AUTH.blocked=x.deleted?"deleted":"disabled";L=null;G=null;render()}},()=>{});
+}
+function viewBlocked(){const del=AUTH.blocked==="deleted";return `<div class="screen"><div class="sc">${sloth("sad",130)}<h1 style="margin:10px 0;color:#FF3D7F">${del?"Account removed":"Account deactivated"}</h1><p class="muted" style="max-width:300px">${del?"This account has been deleted by the admin.":"An admin has paused this account. Get in touch with them to turn it back on."}</p></div><div class="sf"><button class="btn ghost" data-act="logout">Log out</button></div></div>`}
+
+/* ================== ADMIN PANEL ================== */
+let ADM={on:false,accounts:{},q:"",f:"all",unsub:null,err:""};
+function amAdmin(){return !!(window.LWAUTH&&LWAUTH.email().toLowerCase()===ADMIN_EMAIL&&LWAUTH.verified())}
+function agoLong(t){if(!t)return"never";const s=(Date.now()-t)/1000;if(s<90)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";const d=Math.floor(s/86400);return d<30?d+" day"+(d>1?"s":"")+" ago":new Date(t).toLocaleDateString()}
+function adminSubscribe(){
+ if(ADM.unsub||!CLOUD.db)return;
+ ADM.unsub=CLOUD.db.collection("accounts").onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{if(d.exists)m[d.id]=d.data()});ADM.accounts=m;ADM.err="";if(ADM.on&&!MODAL)render()},
+  e=>{ADM.err="The database refused admin access. Make sure the latest firestore.rules are deployed and your email is verified.";ADM.unsub=null;if(ADM.on)render()});
+}
+function viewAdmin(){
+ const now=Date.now(),all=Object.entries(ADM.accounts).map(([id,a])=>({id,a,p:(CLOUD.allPlayers||{})[id]||{}}));
+ const c={total:all.filter(x=>!x.a.deleted).length,d1:all.filter(x=>!x.a.deleted&&x.a.lastSeen>now-864e5).length,d7:all.filter(x=>!x.a.deleted&&x.a.lastSeen>now-7*864e5).length,off:all.filter(x=>x.a.disabled&&!x.a.deleted).length,del:all.filter(x=>x.a.deleted).length};
+ const q=ADM.q.trim().toLowerCase().replace(/^@/,"");
+ let rows=all.filter(x=>ADM.f==="all"?!x.a.deleted:ADM.f==="active"?!x.a.disabled:ADM.f==="off"?x.a.disabled&&!x.a.deleted:x.a.deleted)
+  .filter(x=>!q||[x.a.email,x.a.handle,x.a.display,x.p.handle,x.p.display].some(v=>(v||"").toLowerCase().includes(q)))
+  .sort((a,b)=>(b.a.lastSeen||0)-(a.a.lastSeen||0));
+ const chip=(k,n,l)=>`<button class="pill ${ADM.f===k?"live":""}" style="padding:7px 12px;font-size:12px" data-act="adm-f" data-f="${k}">${l} ${n}</button>`;
+ const tile=(n,l,col)=>`<div class="stat"><b style="color:${col}">${l}</b><div>${n}</div></div>`;
+ return `<div class="lesson"><div class="ghud"><button style="font-size:22px;color:#959CC8" data-act="admin-close" aria-label="Back">←</button><h2 class="grow">🛡️ Admin</h2><span class="muted" style="font-size:12px">${esc(LWAUTH.email())}</span></div>
+ <div class="lbody">
+  ${ADM.err?`<div class="card" style="border-color:#FF3D7F;color:#FF7FA6">${esc(ADM.err)}</div>`:""}
+  <div class="stats3" style="margin-top:0">${tile(c.total,"USERS","#FFB627")}${tile(c.d1,"ACTIVE 24H","#3DDCFF")}${tile(c.d7,"ACTIVE 7D","#8B6CFF")}</div>
+  <input id="admq" type="text" placeholder="Search email, name or @username" value="${esc(ADM.q)}" autocapitalize="none" style="width:100%;margin:14px 0 10px">
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${chip("all",c.total,"All")}${chip("active",c.total-c.off,"Active")}${chip("off",c.off,"Deactivated")}${chip("del",c.del,"Deleted")}</div>
+  ${rows.length?rows.map(({id,a,p})=>{const me=id===CLOUD.uid;const st=a.deleted?"deleted":a.disabled?"off":"on";
+   return `<div class="card" style="padding:12px;${st!=="on"?"opacity:.75":""}"><div class="row"><div class="av">${p.avatar||"🙂"}</div><div class="grow" style="min-width:0"><div class="f" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.display||p.display||"(no name)")} <span style="color:var(--amber);font-weight:500">${a.handle||p.handle?"@"+esc(a.handle||p.handle):""}</span>${me?' <span class="pill live">you</span>':""}</div><div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.email||"(no email)")}</div></div><span class="pill ${st==="on"?"live":"hot"}">${st==="on"?"Active":st==="off"?"Deactivated":"Deleted"}</span></div>
+   <div class="row muted" style="font-size:12px;margin:10px 0 0;flex-wrap:wrap;gap:4px 14px"><span>🕒 Last active: <b style="color:var(--ink)">${agoLong(a.lastSeen)}</b></span><span>📅 Joined ${a.created?new Date(a.created).toLocaleDateString():"?"}</span><span>⚡ ${p.xp||0} XP</span><span>🔥 ${p.streak||0}</span>${p.course&&LANGS[p.course]?`<span>${LANGS[p.course].flag}</span>`:""}</div>
+   ${me||st==="deleted"?"":`<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm ${st==="off"?"ok":"ghost"}" style="flex:1" data-act="adm-toggle" data-id="${id}">${st==="off"?"✅ Activate":"⏸ Deactivate"}</button><button class="btn sm bad" style="flex:1" data-act="adm-del" data-id="${id}">🗑 Delete</button></div>`}</div>`}).join(""):`<div class="center muted" style="padding:20px">No users match.</div>`}
+  <p class="muted" style="font-size:12px;text-align:center">Deleting removes all of a user's data and blocks the account. To also free up their email address, delete them in Firebase Console → Authentication → Users.</p>
+ </div></div>`;
+}
+async function adminDelete(id){
+ const db=CLOUD.db,p=(CLOUD.allPlayers||{})[id]||{},a=ADM.accounts[id]||{};
+ try{await db.doc("accounts/"+id).update({deleted:true,disabled:true,deletedAt:Date.now()})}catch(e){toast("⚠️","Delete failed","Couldn't update that account. Are the latest rules deployed?");return}
+ const ops=[];const h=p.handle||a.handle;if(h)ops.push(db.doc("handles/"+h).delete());
+ ops.push(db.doc("players/"+id).delete(),db.doc("data/users/"+id+"/progress").delete());
+ for(const f of ["a","b"]){try{const sn=await db.collection("friendreqs").where(f,"==",id).get();sn.docs.forEach(d=>ops.push(db.doc("friendreqs/"+d.id).delete()))}catch(e){}}
+ for(const f of ["from","to"]){try{const sn=await db.collection("challenges").where(f,"==",id).get();sn.docs.forEach(d=>ops.push(db.doc("challenges/"+d.id).delete()))}catch(e){}}
+ await Promise.allSettled(ops);toast("🗑","User deleted",`${a.email||"Account"} was removed.`);
+}
+
+/* ================== RENDER ================== */
+function render(){
+ const app=$("#app");let h="";
+ if(!AUTH.ready||(AUTH.uid&&!CLOUD.done)){app.innerHTML=`<div class="screen"><div class="sc">${sloth("sleepy",130)}<div class="logo">${APP.toUpperCase()}</div><p class="muted">Loading…</p></div></div>`;return}
+ if(AUTH.blocked){app.innerHTML=viewBlocked();return}
+ if(ADM.on&&!L&&!G){app.innerHTML=viewAdmin()+(MODAL?`<div class="mwrap" data-act="modal-bg"><div class="modal">${MODAL}</div></div>`:"");drawToast();return}
+ if(needAuth()){app.innerHTML=viewAuth()+(MODAL?`<div class="mwrap" data-act="modal-bg"><div class="modal">${MODAL}</div></div>`:"");drawToast();return}
+ if(!S.onboarded)h=viewOnboard();
+ else if(L)h=viewLesson();
+ else if(G)h=viewGame();
+ else{
+  const v={learn:viewLearn,arena:viewArena,league:viewLeague,quests:viewQuests,me:viewMe}[TAB]();
+  h=topBar()+`<main id="main">${v}</main>`+tabsBar();
+  if(SCREEN)h+=viewScreen();
+ }
+ if(MODAL)h+=`<div class="mwrap" data-act="modal-bg"><div class="modal">${MODAL}</div></div>`;
+ const sc=$("#main")?$("#main").scrollTop:0;
+ app.innerHTML=h;
+ if($("#main")&&!render.resetScroll)$("#main").scrollTop=sc;render.resetScroll=false;
+ drawToast();
+ if(TOUR)drawTour();
+ const t=$("#tin");if(t&&!L.fb)setTimeout(()=>t.focus(),30);
+}
+function confetti(){const cols=["#FF5A3C","#FFB627","#3DDCFF","#8B6CFF","#FF3D7F","#ffffff"];const app=$("#app");for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"%";d.style.background=pick(cols);d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=Math.random()*.4+"s";d.style.borderRadius=Math.random()<.5?"50%":"2px";app.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+
+/* ================== ACTIONS ================== */
+const A={
+ async "ob-next"(){if(OB.step===1&&!OB.lang)return;
+  if(OB.step===3){const n=$("#obnick");S.nick=(n&&n.value.trim())||"Warrior";
+   if(CLOUD.uid){OB.h=normH($("#hin")?.value);OB.inv=($("#obinv")?.value||"").trim();const st=$("#hstat");
+    if(!HANDLE_RE.test(OB.h)){if(st)st.textContent=HMSG.invalid;return}
+    if(st)st.textContent="Creating your account…";const r=await claimHandle(OB.h);if(r!=="ok"){const el=$("#hstat");if(el)el.textContent=HMSG[r];return}}}
+  OB.step++;SFX.tap();render()},
+ "ob-lang"(d){OB.lang=d.k;SFX.tap();render()},
+ "ob-goal"(d){S.goal=+d.g;SFX.tap();render()},
+ "ob-av"(d){const n=$("#obnick");if(n)S.nick=n.value;if($("#hin"))OB.h=$("#hin").value;if($("#obinv"))OB.inv=$("#obinv").value;S.avatar=d.a;SFX.tap();render()},
+ "ob-notif"(){S.settings.browser=true;askBrowserNotif();A["ob-finish"]()},
+ "ob-finish"(){S.course=OB.lang;cs(OB.lang);S.onboarded=true;S.week=weekKey();ensureQuests();TOUR=S.tourDone?null:{i:0};TAB="learn";save();publishPlayer();if(OB.inv)redeemInvite(OB.inv);render()},
+ tab(d){TAB=d.t;render.resetScroll=true;SFX.tap();render()},
+ node(d){const i=+d.i,K=S.course,p=cs(K).prog,n=nodes()[i];
+  if(i>p){toast("🔒","Locked","Finish the earlier nodes to unlock this one.");return}
+  if(n.k==="chest"){if(i===p){const amt=20+Math.floor(Math.random()*40);S.leaves+=amt;cs(K).prog++;SFX.coin();SCREEN={type:"chest",amt};save();render();confetti()}else toast("📭","Already opened","This supply drop is empty.");return}
+  const label={l0:"Lesson 1",l1:"Lesson 2",l2:"Lesson 3",review:"Unit review",boss:"Boss battle"}[n.k];
+  MODAL=`<div class="center"><div class="pill" style="background:${UCOL[n.u]};color:#0F1226">UNIT ${n.u+1} · ${UNITS[n.u].t}</div><h2 style="margin:10px 0 4px">${label}</h2><p class="muted">${n.k==="boss"?"Harder questions, no picture hints. +25 XP":n.k==="review"?"Mix of everything in this unit. +15 XP":i<p?"Replay to sharpen your skills. +10 XP":"New words ahead! +10 XP"}</p><button class="btn" data-act="go" data-i="${i}">${i<p?"Practice again":"Start"} +${n.k==="boss"?25:n.k==="review"?15:10} XP</button></div>`;SFX.tap();render()},
+ go(d){const n=nodes()[+d.i];MODAL=null;startLesson(S.course,n.u,n.k,+d.i)},
+ "practice-go"(){MODAL=null;if(L){L=null}if(learnedSet(S.course).length<4){toast("📚","Not yet","Finish a couple of lessons to unlock practice.");render();return}startLesson(S.course,0,"practice",null)},
+ tip(d){const u=+d.u;const C=course(S.course);MODAL=`<h2>📖 Field notes · Unit ${u+1}</h2><p style="font-size:16px">${esc(TIPS[S.course+"-"+u]||"")}</p><div class="card" style="padding:8px 12px">${UNITS[u].w.map(c=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #F1EBE2"><span style="font-size:22px">${EMO[c]}</span><b class="grow">${esc(C.words[c])}</b><span class="muted">${esc(C.gloss[c])}</span>${hasVoice(S.course)?`<button data-act="speak" data-t="${esc(C.words[c])}">🔊</button>`:""}</div>`).join("")}</div><div class="card" style="padding:8px 12px">${UNITS[u].s.map(s=>`<div style="padding:7px 0"><b>${esc(C.sents[s])}</b><br><span class="muted">${esc(C.sgloss[s])}</span></div>`).join("")}</div><button class="btn ghost" data-act="modal-close">Close</button>`;render()},
+ speak(d){speak(d.t,L?L.K:S.course)},
+ opt(d){if(L.fb)return;L.sel=+d.i;SFX.tap();render();const e=exCurrent();if(e.type==="e2t"||e.type==="listen")speak(course(L.K).words[e.opts[L.sel]],L.K)},
+ bank(d){if(L.fb)return;const i=+d.i;if(L.picked.includes(i))return;L.picked.push(i);SFX.tap();render()},
+ unpick(d){if(L.fb)return;L.picked.splice(+d.i,1);render()},
+ char(d){const t=$("#tin");if(!t)return;const p=t.selectionStart??t.value.length;t.value=t.value.slice(0,p)+d.c+t.value.slice(t.selectionEnd??p);t.focus();t.setSelectionRange(p+1,p+1)},
+ check(){if(L.fb)return A.cont();doCheck()},
+ cont(){cont()},
+ mt(d){const m=L.m;if(!m||L.fb)return;const i=+d.i;if(d.s==="l"){m.sl=i;SFX.tap();speak(course(L.K).words[m.L[i]],L.K)}else m.sr=i;
+  if(m.sl!==null&&m.sr!==null){const a=m.L[m.sl],b=m.R[m.sr];if(a===b){m.done.push(a);SFX.ok();const st=cs(L.K).str;st[a]=Math.min(5,(st[a]||0)+1)}else{m.err++;SFX.bad()}m.sl=null;m.sr=null;
+   if(m.done.length===m.L.length){L.correct++;L.combo++;L.maxCombo=Math.max(L.maxCombo,L.combo);L.fb={ok:true,ans:"",title:m.err?"All matched!":"Perfect match!",note:m.err?`${m.err} mismatch${m.err>1?"es":""}`:""};save()}}
+  render()},
+ skipmatch(){const e=exCurrent();L.m=null;grade(false,"Pairs: "+e.cs.map(c=>course(L.K).words[c]+" = "+course(L.K).gloss[c]).join(", "),"",e)},
+ quit(){MODAL=`<div class="center">${sloth("sad",110)}<h2>Wait, don't retreat!</h2><p class="muted">You'll lose your progress in this lesson.</p><div class="stack"><button class="btn" data-act="modal-close">Keep learning</button><button class="btn ghost" data-act="quit-now" style="color:#E9465A">End lesson</button></div></div>`;render()},
+ "quit-now"(){L=null;MODAL=null;save();render()},
+ refill(){if(S.leaves<350)return;S.leaves-=350;S.shields=SHIELD_MAX;MODAL=null;SFX.coin();save();render()},
+ "screen-next"(){if(SCREEN.streakUp){SCREEN={type:"streak"};render();return}SCREEN=null;afterScreens();render()},
+ "screen-done"(){SCREEN=null;afterScreens();render();if(UPDATE_READY&&safeToReload())doUpdate()},
+ "league-ok"(){S.leagueMsg=null;SCREEN=null;save();render()},
+ "course-menu"(){MODAL=`<h2 style="margin-bottom:12px">My courses</h2><div class="langgrid">${COURSE_ORDER.map(k=>`<button class="lang ${S.course===k?"sel":""}" data-act="course-pick" data-k="${k}"><span class="fl">${LANGS[k].flag}</span><span class="f">${LANGS[k].name}</span><br><span class="muted" style="font-size:12px">${S.courses[k]?Math.round(100*S.courses[k].prog/30)+"% done":LANGS[k].sub||"Start"}</span></button>`).join("")}</div>`;render()},
+ "course-pick"(d){S.course=d.k;cs(d.k);MODAL=null;checkAch();save();publishPlayer();render.resetScroll=true;render()},
+ bell(){S.notifs.forEach(n=>n.read=true);save();MODAL=`<div class="row" style="margin-bottom:10px"><h2 class="grow">Notifications</h2>${S.notifs.length?`<button class="btn sm ghost" data-act="notif-clear">Clear</button>`:""}</div>${S.notifs.length?S.notifs.map(n=>`<div class="card row" style="padding:12px"><div style="font-size:26px">${n.icon}</div><div class="grow"><div class="f">${esc(n.title)}</div><div class="muted" style="font-size:14px">${esc(n.body)}</div></div><span class="muted" style="font-size:11px">${ago(n.t)}</span></div>`).join(""):`<div class="center">${sloth("sleepy",100)}<p class="muted">All quiet on the front.</p></div>`}`;render()},
+ "notif-clear"(){S.notifs=[];save();MODAL=null;render()},
+ "streak-info"(){MODAL=`<div class="center"><div style="font-size:70px">🔥</div><h2>${S.streak} day streak</h2><p class="muted">${S.lastDay===dayKey()?"You've practiced today. Nice!":"Do a lesson today to keep it going!"}<br>Best: ${S.bestStreak} days · Freezes: ${S.freezes} 🧊</p><button class="btn" data-act="modal-close">OK</button></div>`;render()},
+ "shield-info"(){regenShields();const nxt=S.shields<SHIELD_MAX?fmtLeft(SHIELD_MS-(Date.now()-S.shieldTs)):null;MODAL=`<div class="center"><div style="font-size:60px">${"🛡️".repeat(S.shields)||"💔"}</div><h2>${S.shields} / ${SHIELD_MAX} shields</h2><p class="muted">Each mistake costs a shield.${nxt?` Next one in ${nxt}.`:" You're at full strength!"}</p><div class="stack">${S.shields<SHIELD_MAX?`<button class="btn teal" data-act="refill" ${S.leaves<350?"disabled":""}>Refill · 350 🍃</button>`:""}<button class="btn ghost" data-act="modal-close">Close</button></div></div>`;render()},
+ claim(d){const q=S.quests.list[+d.i];if(!q||q.claimed||q.p<q.n)return;q.claimed=true;S.leaves+=q.r;SFX.coin();confetti();save();render()},
+ buy(d){const it=SHOP.find(x=>x.id===d.id);if(!it||S.leaves<it.cost)return;
+  if(it.id==="freeze"){if(S.freezes>=2)return;S.freezes++}
+  else if(it.id==="refill"){if(S.shields>=SHIELD_MAX){toast("🛡️","Already full","Your shields are at max.");return}S.shields=SHIELD_MAX}
+  else if(it.id==="boost"){S.boostUntil=Math.max(Date.now(),S.boostUntil)+15*6e4}
+  else{const o=it.id.slice(2);S.outfits.push(o);S.outfit=o}
+  S.leaves-=it.cost;SFX.coin();checkAch();save();toast(it.i,"Purchased!",it.n);render()},
+ wear(d){S.outfit=d.o;save();render()},
+ "avatar-menu"(){MODAL=`<h2 style="margin-bottom:12px">Choose avatar</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${AVATARS.map(a=>`<button class="lang ${S.avatar===a?"sel":""}" style="font-size:34px;padding:10px" data-act="set-av" data-a="${a}">${a}</button>`).join("")}</div>`;render()},
+ "set-av"(d){S.avatar=d.a;MODAL=null;save();publishPlayer();render()},
+ "toggle-sound"(){S.settings.sound=!S.settings.sound;save();render()},
+ "toggle-browser"(){S.settings.browser=!S.settings.browser;if(S.settings.browser)askBrowserNotif();save();render()},
+ reset(){MODAL=`<div class="center">${sloth("sad",100)}<h2>Reset everything?</h2><p class="muted">Streak, XP, courses and battles will be wiped.</p><div class="stack"><button class="btn bad" data-act="reset-now">Yes, reset</button><button class="btn ghost" data-act="modal-close">Cancel</button></div></div>`;render()},
+ "reset-now"(){const keep={uid:S.uid};S=Object.assign(structuredClone(DEF),keep);OB={step:0,lang:null};MODAL=null;TAB="learn";save();render()},
+ "modal-close"(){MODAL=null;render()},
+ "do-update"(){if(safeToReload())doUpdate();else toast("⬆️","Almost","Finish this round first, then tap ⬆️ again.")},
+ async "admin-open"(){
+  if(!amAdmin()){
+   try{await LWAUTH.refresh()}catch(e){}
+   if(!amAdmin()){MODAL=`<div class="center">${sloth("normal",100)}<h2>Verify your email first</h2><p class="muted">For security, the admin panel only opens once <b>${esc(LWAUTH.email())}</b> is verified. Easiest fix: log out and sign back in with <b>Continue with Google</b> using that Gmail. Or use the verification link we emailed you, then tap “I've verified”.</p><div class="stack"><button class="btn" data-act="admin-open">I've verified</button><button class="btn ghost" data-act="admin-resend">Resend verification email</button><button class="btn ghost" data-act="modal-close">Close</button></div></div>`;render();return}
+  }
+  MODAL=null;ADM.on=true;adminSubscribe();render()},
+ async "admin-resend"(){try{await LWAUTH.sendVerify();toast("📧","Sent","Check your inbox (and spam).")}catch(e){toast("⚠️","Couldn't send","Try again in a minute.")}},
+ "admin-close"(){ADM.on=false;render()},
+ "adm-f"(d){ADM.f=d.f;render()},
+ "adm-toggle"(d){const a=ADM.accounts[d.id];if(!a)return;const dis=!a.disabled;
+  qwrite(()=>CLOUD.db.doc("accounts/"+d.id).update({disabled:dis,disabledAt:Date.now()}));
+  if((CLOUD.allPlayers||{})[d.id])qwrite(()=>CLOUD.db.doc("players/"+d.id).update({disabled:dis}));
+  a.disabled=dis;toast(dis?"⏸":"✅",dis?"Deactivated":"Activated",a.email||"");render()},
+ "adm-del"(d){const a=ADM.accounts[d.id]||{};MODAL=`<div class="center">${sloth("sad",90)}<h2>Delete this user?</h2><p class="muted"><b>${esc(a.email||"")}</b><br>Their progress, username, friends and battles are erased and the account is blocked. This can't be undone.</p><div class="stack"><button class="btn bad" data-act="adm-del-go" data-id="${d.id}">Delete forever</button><button class="btn ghost" data-act="modal-close">Cancel</button></div></div>`;render()},
+ async "adm-del-go"(d){MODAL=null;render();await adminDelete(d.id)},
+ "auth-tab"(d){AUTH.em=($("#au-e")?.value||AUTH.em||"").trim();AUTH.mode=d.m;AUTH.err="";AUTH.info="";render()},
+ async "auth-submit"(){const em=($("#au-e")?.value||"").trim(),pw=$("#au-p")?.value||"",p2=$("#au-p2")?.value;AUTH.em=em;AUTH.pw=pw;
+  if(AUTH.mode==="signup"&&pw!==p2){AUTH.err="Passwords don't match.";render();return}
+  if(!window.LWAUTH){AUTH.err="Accounts aren't available right now.";render();return}
+  AUTH.busy=true;AUTH.err="";render();
+  try{if(AUTH.mode==="signup")await LWAUTH.signUp(em,pw);else await LWAUTH.logIn(em,pw)}catch(e){AUTH.busy=false;AUTH.err=authErr(e);render()}},
+ async "auth-google"(){if(!window.LWAUTH)return;AUTH.busy=true;AUTH.err="";render();try{await LWAUTH.google()}catch(e){AUTH.busy=false;AUTH.err=authErr(e);render()}},
+ async "auth-reset"(){const em=($("#au-e")?.value||"").trim();if(!em){AUTH.err="Type your email above first.";render();return}try{await LWAUTH.reset(em);AUTH.info="Reset link sent. Check your inbox.";AUTH.err=""}catch(e){AUTH.err=authErr(e)}render()},
+ "auth-guest"(){S.guest=true;save();render()},
+ "go-auth"(){S.guest=false;MODAL=null;AUTH.mode="signup";save();render()},
+ async logout(){try{await LWAUTH.logOut()}catch(e){}try{localStorage.removeItem("lingwar_v1")}catch(e){}location.reload()},
+ "tour-next"(){SFX.tap();if(TOUR_STEPS[TOUR.i].end)return endTour();TOUR.dir=1;TOUR.i++;drawTour()},
+ "tour-back"(){TOUR.dir=-1;TOUR.i=Math.max(0,TOUR.i-1);drawTour()},
+ "tour-skip"(){endTour()},
+ "tour-replay"(){startTour()},
+ "install-app"(){doInstall()},
+ "install-done"(){MODAL=null;afterInstallStep()},
+ "find-friends"(){MODAL=searchModal();render();setTimeout(()=>{const q=$("#fq");if(q)q.focus()},50)},
+ "add-friend"(d){sendFriendReq(d.id);SFX.tap();toast("🤝","Request sent",`${nameOf(d.id)} will get a notification.`);refreshSocial()},
+ "accept-friend"(d){acceptReq(d.id);SFX.coin();toast("🤝","Friends!",`You can now challenge ${nameOf(d.id)}.`);refreshSocial()},
+ "drop-friend"(d){dropFriend(d.id);refreshSocial()},
+ "copy-invite"(){copyInvite()},
+ "edit-account"(){MODAL=accountModal(false);render()},
+ async "acc-save"(){const n=($("#acc-n")?.value||"").trim();if(n)S.nick=n.slice(0,16);const h=normH($("#hin")?.value);
+  if(h&&h!==S.handle){const st=$("#hstat");if(st)st.textContent="Saving…";const r=await claimHandle(h);if(r!=="ok"){const el=$("#hstat");if(el)el.textContent=HMSG[r];return}}
+  else if(!h&&!S.handle){const st=$("#hstat");if(st)st.textContent=HMSG.invalid;return}
+  MODAL=null;save();publishPlayer();toast("✅","Account updated",`@${S.handle}`);render()},
+ "modal-bg"(){MODAL=null;render()},
+ duel(d){
+  if(d.kind==="local"){MODAL=`<h2 style="margin-bottom:10px">📱 Pass &amp; Play</h2><input id="p1n" type="text" placeholder="Player 1" value="${esc(S.nick||"Player 1")}" maxlength="14" style="width:100%;margin-bottom:8px"><input id="p2n" type="text" placeholder="Player 2" maxlength="14" style="width:100%;margin-bottom:12px">${gamePicker("local","")}`;render();return}
+  MODAL=`<h2 style="margin-bottom:12px">Choose your weapon</h2>${gamePicker(d.kind,d.id)}`;render()},
+ gchoose(d){
+  if(d.kind==="bot"){const r=RIVALS[+d.id];startDuel({type:"bot",name:r.name,av:r.av,skill:r.skill,taunt:r.taunt},d.g)}
+  else if(d.kind==="friend"){const p=CLOUD.players[d.id]||{};startDuel({type:"friend",uid:d.id,name:nameOf(d.id),av:p.avatar||"🙂",rating:p.rating||1000},d.g)}
+  else if(d.kind==="local"){const a=($("#p1n")?.value||"").trim()||"Player 1",b=($("#p2n")?.value||"").trim()||"Player 2";startDuel({type:"local",name:b,av:"🎮"},d.g,{names:[a,b]})}
+ },
+ accept(d){const c=CLOUD.inbox.find(x=>x.id===d.id);if(!c)return;const p=CLOUD.players[c.from]||{};startDuel({type:"friend",uid:c.from,name:nameOf(c.from),av:p.avatar||"🙂",rating:p.rating||1000},c.game,{mode:"accept",seed:c.seed,target:c.fromScore,cid:c.id,K:LANGS[c.course]?c.course:S.course})},
+ gopt(d){gAnswerBlitz(+d.i)},
+ gmt(d){gMatch(d.s,+d.i)},
+ gfire(){gFire(false)},
+ gskip(){gFire(true)},
+ gunpick(d){G.picked.splice(+d.i,1);render()},
+ gquit(){clearInterval(GT);if(G.mode==="accept"||G.mode==="send"){G.phase="play";endGame();return}G=null;render()},
+ handoff(){const names=G.names,p1=G.p1;const g=G.game,seed=G.seed,K=G.K;G=null;startDuel({type:"local",name:names[0],av:"🎮"},g,{mode:"local2",seed,K,p1,names})},
+ rematch(){const o=G.opp,g=G.game,names=G.names;G=null;if(o.type==="local")startDuel({type:"local",name:names[1],av:"🎮"},g,{names});else startDuel(o,g)},
+ gdone(){G=null;TAB="arena";render();if(UPDATE_READY&&safeToReload())doUpdate()}
+};
+// separate handler for siege bank taps (name collides with game picker)
+A.gbank=function(d){if(!G||G.phase!=="play")return;const i=+d.i;if(G.picked.includes(i))return;G.picked.push(i);SFX.tap();render()};
+function gamePicker(kind,id){return Object.entries(GAMES).map(([k,g])=>`<button class="gamecard" data-act="gchoose" data-g="${k}" data-kind="${kind}" data-id="${esc(id)}"><div class="ic" style="background:${g.c}33">${g.i}</div><div><div class="f" style="font-size:18px">${g.n}</div><div class="muted" style="font-size:13px">${g.d}</div></div></button>`).join("")}
+A.gpick=A.gbank;
+function refreshSocial(){const q=$("#fq");if(q&&MODAL){liveSearch(q.value);return}if(!L&&!G)render()}
+function toast(i,t,b){TOAST={icon:i,title:t,body:b};clearTimeout(toastT);toastT=setTimeout(()=>{TOAST=null;drawToast()},2600);drawToast()}
+function ago(t){const s=(Date.now()-t)/1000;return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"}
+function askBrowserNotif(){try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().then(p=>{if(p!=="granted")toast("🔔","In-app only","Your browser blocked system notifications here, so reminders will show inside the app.")}).catch(()=>{});else if(!("Notification" in window)||Notification.permission==="denied")toast("🔔","In-app only","System notifications aren't available here; reminders will show inside the app.")}catch(e){}}
+function afterScreens(){if(S.leagueMsg){SCREEN={type:"league"}}}
+
+/* ---- event wiring ---- */
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;if(el.dataset.act==="modal-bg"&&e.target!==el)return;const fn=A[el.dataset.act];if(fn){e.preventDefault();fn(el.dataset)}});
+document.addEventListener("change",e=>{const el=e.target.closest("[data-chg]");if(!el)return;const k=el.dataset.chg;if(k==="goal")S.goal=+el.value;if(k==="reminder")S.settings.reminder=el.value;if(k==="nick")S.nick=el.value.trim().slice(0,16)||"Warrior";save();render()});
+document.addEventListener("keydown",e=>{
+ if(L&&!MODAL){const e2=exCurrent();
+  if(e.key==="Enter"){e.preventDefault();if(L.fb)cont();else if(canCheck())doCheck();return}
+  if(!L.fb&&["t2e","e2t","pic","listen"].includes(e2.type)&&/^[1-4]$/.test(e.key)){A.opt({i:+e.key-1});return}
+ }
+ if(G&&G.phase==="play"&&G.game==="blitz"&&/^[1-4]$/.test(e.key))gAnswerBlitz(+e.key-1);
+});
+document.addEventListener("input",e=>{if(e.target.id==="admq"){ADM.q=e.target.value;const pos=e.target.selectionStart;render();const el=$("#admq");if(el){el.focus();el.setSelectionRange(pos,pos)}return}if(e.target.id==="hin"){OB.h=e.target.value;liveHandle(e.target.value)}if(e.target.id==="fq")liveSearch(e.target.value);if(e.target.id==="obinv")OB.inv=e.target.value;if(e.target.id==="obnick")S.nick=e.target.value.slice(0,16);if(e.target.id==="tin"&&L&&!L.fb){const b=document.querySelector('[data-act="check"]');if(b){const has=!!e.target.value.trim();b.disabled=!has;b.classList.toggle("ok",has)}}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.onboarded){regenShields();checkStreak();checkWeek();ensureQuests();if(S.leagueMsg&&!SCREEN&&!L&&!G)SCREEN={type:"league"};save();softRender()}});
+
+/* ================== BOOT ================== */
+loadState();
+if(S.onboarded){regenShields();checkStreak();checkWeek();ensureQuests();openingNudges();if(S.leagueMsg)SCREEN={type:"league"};if(!S.tourDone)TOUR={i:0};save()}
+render();
+setInterval(()=>{reminderTick();regenShields()},60000);
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
