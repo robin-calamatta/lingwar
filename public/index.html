@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="description" content="Learn languages. Battle your friends. Become the best.">
-<script>window.LW_FB=true;window.LW_AUDIO=true;window.APP_VERSION="20261121-162124";</script>
+<script>window.LW_FB=true;window.LW_AUDIO=true;window.APP_VERSION="20261121-165126";</script>
 <script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -102,6 +102,10 @@ nav.tabs button.mid:after{display:none}
 .big{font-size:30px;font-weight:700}
 .spk{width:44px;height:44px;border-radius:12px;background:var(--cyan);color:#06202A;font-size:20px;flex:none}
 .spk.huge{width:110px;height:110px;font-size:50px;border-radius:30px;margin:16px auto;display:block;box-shadow:0 0 30px #3DDCFF66}
+.spkp{display:inline-flex;gap:6px;align-items:center;flex:none}
+.spk.slow{width:36px;height:36px;font-size:18px;background:#7A5CFF;color:#fff;border-radius:10px}
+.listenrow{display:flex;justify-content:center;align-items:flex-end;gap:14px}.listenrow .spk.huge{margin:16px 0}
+.spk.huge.slow{width:72px;height:72px;font-size:34px;border-radius:22px;box-shadow:0 0 22px #7A5CFF55}
 .ansline{min-height:62px;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:22px}
 .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tok{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:18px}
@@ -204,7 +208,7 @@ main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animati
 @keyframes floatup{to{transform:translate(-50%,-170%) scale(1.25);opacity:0}}
 .confetti{position:fixed}
 /* Slomo cameo */
-.cameo{position:absolute;pointer-events:none;display:flex;gap:4px;z-index:3}.cameo.peek>svg{pointer-events:auto;cursor:pointer}
+.cameo{position:absolute;pointer-events:none;display:flex;gap:4px;z-index:3}.cameo *{pointer-events:none!important}
 .cameo.peek{right:4px;bottom:calc(84px + var(--sab));align-items:flex-end;animation:peekIn .6s cubic-bezier(.2,1.4,.4,1) both}
 .cameo.swing{right:10px;top:0;align-items:flex-start;transform-origin:88% 0;animation:swingIn 1.3s ease-out both;pointer-events:none}.cameo.swing .bub{max-width:190px;font-size:12.5px;padding:8px 10px}
 .cameo .vinebox{display:flex;flex-direction:column;align-items:center}
@@ -487,12 +491,16 @@ if(AUDIO_BASE){fetch("audio/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.js
 let AUD=null;
 function audioUrl(text,k){return AUDIO_BASE+k+"/"+hash(normS(text)).toString(36)+".mp3"+(AUDIO_INFO.v?"?v="+AUDIO_INFO.v:"")}
 function canSpeak(k){return hasVoice(k)||!!AUDIO_BASE}
-function speakDevice(text,k){const v=voiceFor(LANGS[k].tts);if(!v)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.9;speechSynthesis.speak(u);return true}catch(e){return false}}
-function speakFile(text,k){if(!AUDIO_BASE)return false;try{if(!AUD){AUD=new Audio();AUD.preload="auto"}AUD.pause();AUD.src=audioUrl(text,k);AUD.currentTime=0;const p=AUD.play();if(p&&p.catch)p.catch(()=>speakDevice(text,k));return true}catch(e){return false}}
-function speak(text,k){if(!text||!k||!LANGS[k])return;const pref=(S&&S.settings.voice)||"auto";
+let LAST_SAY={t:"",at:0,slow:false};
+function sayRate(slow){const base=+((S&&S.settings.speed)||1);return slow?Math.min(base,1)*.6:base}
+function speakDevice(text,k,slow){const v=voiceFor(LANGS[k].tts);if(!v)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.9*sayRate(slow);speechSynthesis.speak(u);return true}catch(e){return false}}
+function speakFile(text,k,slow){if(!AUDIO_BASE)return false;try{if(!AUD){AUD=new Audio();AUD.preload="auto"}AUD.pause();AUD.src=audioUrl(text,k);AUD.currentTime=0;const r=sayRate(slow);AUD.defaultPlaybackRate=r;AUD.playbackRate=r;AUD.preservesPitch=true;AUD.webkitPreservesPitch=true;const p=AUD.play();if(p&&p.catch)p.catch(()=>speakDevice(text,k,slow));return true}catch(e){return false}}
+function speak(text,k,slow){if(!text||!k||!LANGS[k])return;const pref=(S&&S.settings.voice)||"auto";
+ if(slow===undefined){const now=Date.now();slow=LAST_SAY.t===text&&now-LAST_SAY.at<4000&&!LAST_SAY.slow}
+ LAST_SAY={t:text,at:Date.now(),slow:!!slow};
  const filesFirst=pref==="lingwar"||(pref==="auto"&&AUDIO_INFO.quality==="natural");
- if(filesFirst&&speakFile(text,k))return;
- if(speakDevice(text,k))return;speakFile(text,k)}
+ if(filesFirst&&speakFile(text,k,slow))return;
+ if(speakDevice(text,k,slow))return;speakFile(text,k,slow)}
 function wordTaps(sentence,k){return esc(sentence).split(/(\s+)/).map(w=>/\S/.test(w)&&stripP(w)?`<span class="wtap" data-act="speak" data-t="${stripP(w)}" data-k="${k}">${w}</span>`:w).join("")}
 
 /* ================== MASCOT ================== */
@@ -544,6 +552,7 @@ function floatAt(el,txt,color="#3DDCFF"){if(typeof el==="string")el=$(el);if(!el
 function countUp(el){const to=+el.dataset.count,from=+(el.dataset.from||0),t0=performance.now(),dur=750;delete el.dataset.count;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const FACTS=["Maltese is the only Semitic language that's an official language of the EU.","Spanish has the second-most native speakers in the world, after Mandarin.","German stacks words: Donaudampfschifffahrt means “Danube steamship travel”.","After 1066, French was the language of England's courts for about 300 years.","Portuguese is an official language on four continents.","Italian has a word for the sleepy feeling after a big meal: abbiocco.","Roughly a third of English words come from French.","In German, “Gift” means poison. Choose your presents carefully!","Saying a word out loud helps you remember it. Try it next lesson!","Five minutes every day beats one long session a week. That's spaced repetition.","Maltese “grazzi” comes from Italian, but “kelb” (dog) comes from Arabic.","French “bonjour” literally means “good day”."];
 const CAM={q:[],cur:null,last:0};
+document.addEventListener("pointerdown",()=>{if(CAM.cur&&CAM.hide&&Date.now()-CAM.last>500)CAM.hide()},true);
 function cameo(title,body,mood="happy",o={}){
  if(!S||!S.onboarded)return;
  if(CAM.q.length>=2&&!o.force)return;
@@ -557,7 +566,7 @@ function nextCameo(){
  const bub=`<div class="bub"><b>${esc(c.title)}</b>${esc(c.body||"")}</div>`;
  el.innerHTML=swing?`${bub}<div class="vinebox"><div class="vine"></div>${sloth(mood==="happy"||mood==="wow"?mood:"happy",70)}</div>`:`${bub}${sloth(mood,96)}`;
  let done=false;const hide=()=>{if(done)return;done=true;el.classList.add("out");setTimeout(()=>{el.remove();CAM.cur=null;setTimeout(nextCameo,250)},340)};
- el.addEventListener("click",hide);
+ CAM.hide=hide;
  $("#fxi")||fxRoot();document.getElementById("fxi").appendChild(el);CAM.cur=el;SFX.pop();
  setTimeout(hide,swing?3000:3800);
 }
@@ -991,6 +1000,7 @@ function viewMe(){
   ${canInstall()?`<div class="set"><span>Install app<br><small class="muted">Phone, tablet or computer</small></span>${isStandalone()?`<span class="pill live">Installed ✓</span>`:`<button class="btn sm teal" data-act="install-app">📲 Install</button>`}</div>`:""}
   <div class="set"><span>App tour</span><button class="btn sm ghost" data-act="tour-replay">▶ Replay</button></div>
   ${AUDIO_BASE?`<div class="set"><span>Pronunciation voice<br><small class="muted">${AUDIO_INFO.quality==="natural"?"Real speakers & natural voices":"Maltese always uses recordings"}</small></span><select data-chg="voice"><option value="auto" ${(S.settings.voice||"auto")==="auto"?"selected":""}>Best available</option><option value="device" ${S.settings.voice==="device"?"selected":""}>Phone's voice</option><option value="lingwar" ${S.settings.voice==="lingwar"?"selected":""}>Lingwar recordings</option></select></div>`:""}
+  ${canSpeak(S.course)?`<div class="set"><span>Listening speed<br><small class="muted">🦥 always plays extra slow</small></span><select data-chg="speed">${[["1","Normal"],["0.85","Relaxed"],["0.7","Slow"]].map(([v,n])=>`<option value="${v}" ${String(S.settings.speed||1)===v?"selected":""}>${n}</option>`).join("")}</select></div>`:""}
   ${AUDIO_BASE?`<div class="set"><span>Audio credits<br><small class="muted">Who recorded the words</small></span><button class="btn sm ghost" data-act="credits">View</button></div>`:""}
   <div class="set"><span>Effects volume</span><input type="range" min="0" max="100" step="5" value="${S.settings.sfxVol!=null?S.settings.sfxVol:55}" data-chg="sfxVol" style="width:140px;accent-color:#FF5A3C" aria-label="Effects volume"></div>
   <div class="set"><span>Sound effects</span><button class="toggle ${S.settings.sound?"on":""}" data-act="toggle-sound" aria-label="Sound"></button></div>
@@ -1005,13 +1015,13 @@ function viewLesson(){
  const e=exCurrent(),C=course(L.K),tot=L.ex.length,fb=L.fb;
  const prog=Math.round(100*L.i/tot);
  let body="",q="";
- const spk=(t)=>canSpeak(L.K)?`<button class="spk" data-act="speak" data-t="${esc(t)}" aria-label="Listen">🔊</button>`:"";
+ const spk=(t)=>canSpeak(L.K)?`<span class="spkp"><button class="spk" data-act="speak" data-t="${esc(t)}" aria-label="Listen">🔊</button><button class="spk slow" data-act="speak-slow" data-t="${esc(t)}" aria-label="Listen slowly" title="Slow down">🦥</button></span>`:"";
  const tag=e.again?`<div class="pill hot" style="margin-bottom:6px">🔁 Previous mistake</div>`:"";
  const optCls=i=>{let c="opt";if(fb){if(i===e.ans)c+=" right";else if(i===L.sel)c+=" wrong"}else if(i===L.sel)c+=" sel";return c};
  if(e.type==="t2e"){q="What does this mean?";body=`<div class="bubble">${sloth("normal",76)}<div class="b row"><span class="big wtap" data-act="speak" data-t="${esc(C.words[e.c])}">${esc(C.words[e.c])}</span>${spk(C.words[e.c])}</div></div><div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.gloss[o])}</button>`).join("")}</div>`}
  if(e.type==="e2t"){q=`How do you say “${esc(C.gloss[e.c])}”?`;body=`<div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.words[o])}</button>`).join("")}</div>`}
  if(e.type==="pic"){q=`Select “${esc(C.words[e.c])}”`;body=`<div style="margin:-8px 0 14px">${spk(C.words[e.c])}</div><div class="opts pics">${e.opts.map((o,i)=>`<button class="${optCls(i)} pic" data-act="opt" data-i="${i}">${EMO[o]}${fb?`<span style="font-size:14px">${esc(C.words[o])}</span>`:""}</button>`).join("")}</div>`}
- if(e.type==="listen"){q="Tap what you hear";body=`<button class="spk huge" data-act="speak" data-t="${esc(C.words[e.c])}">🔊</button><div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.words[o])}</button>`).join("")}</div>`}
+ if(e.type==="listen"){q="Tap what you hear";body=`<div class="listenrow"><button class="spk huge" data-act="speak" data-t="${esc(C.words[e.c])}" aria-label="Listen">🔊</button><button class="spk huge slow" data-act="speak-slow" data-t="${esc(C.words[e.c])}" aria-label="Listen slowly" title="Slow down">🦥</button></div><div class="muted center" style="font-size:13px;margin-top:-6px">Tap 🦥 or tap any word twice to hear it slowly</div><div class="opts">${e.opts.map((o,i)=>`<button class="${optCls(i)}" data-act="opt" data-i="${i}"><span class="k">${i+1}</span>${esc(C.words[o])}</button>`).join("")}</div>`}
  if(e.type==="type"){q=`Write this in ${LANGS[L.K].name}`;body=`<div class="bubble">${sloth("normal",76)}<div class="b big">${esc(C.gloss[e.c])}</div></div><textarea id="tin" class="inp" placeholder="Type in ${LANGS[L.K].name}" autocapitalize="none" autocomplete="off" spellcheck="false" ${fb?"disabled":""}></textarea>${LANGS[L.K].chars?`<div class="chars">${[...LANGS[L.K].chars].map(c=>`<button data-act="char" data-c="${c}">${c}</button>`).join("")}</div>`:""}`}
  if(e.type.startsWith("build")){q="Translate this sentence";const toT=e.type==="buildT";body=`<div class="bubble">${sloth("normal",76)}<div class="b row"><span style="font-size:19px">${toT?esc(e.prompt):wordTaps(e.prompt,L.K)}</span>${toT?"":spk(e.prompt)}</div></div><div class="ansline">${L.picked.map((bi,pi)=>`<button class="tok pop" data-act="unpick" data-i="${pi}">${esc(e.bank[bi])}</button>`).join("")}</div><div class="bank">${e.bank.map((t,i)=>`<button class="tok ${L.picked.includes(i)?"used":""}" data-act="bank" data-i="${i}">${esc(t)}</button>`).join("")}</div>`}
  if(e.type==="match"){q="Tap the matching pairs";if(!L.m){L.m={L:shuffle(e.cs),R:shuffle(e.cs),sl:null,sr:null,done:[],err:0}}const m=L.m;body=`<div class="match">${m.L.map((c,i)=>`<button class="opt ${m.done.includes(c)?"gone":""} ${m.sl===i?"sel":""}" data-act="mt" data-s="l" data-i="${i}">${esc(C.words[c])}</button><button class="opt ${m.done.includes(m.R[i])?"gone":""} ${m.sr===i?"sel":""}" data-act="mt" data-s="r" data-i="${i}">${esc(C.gloss[m.R[i]])}</button>`).join("")}</div>`}
@@ -1322,6 +1332,7 @@ const A={
  "practice-go"(){MODAL=null;if(L){L=null}if(learnedSet(S.course).length<4){toast("📚","Not yet","Finish a couple of lessons to unlock practice.");render();return}startLesson(S.course,0,"practice",null)},
  tip(d){const u=+d.u;const C=course(S.course);MODAL=`<h2>📖 Field notes · Unit ${u+1}</h2><p style="font-size:16px">${esc(TIPS[S.course+"-"+u]||"")}</p><div class="card" style="padding:8px 12px">${UNITS[u].w.map(c=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #F1EBE2"><span style="font-size:22px">${EMO[c]}</span><b class="grow wtap" data-act="speak" data-t="${esc(C.words[c])}">${esc(C.words[c])}</b><span class="muted">${esc(C.gloss[c])}</span>${canSpeak(S.course)?`<button class="spk" style="width:36px;height:36px;font-size:16px" data-act="speak" data-t="${esc(C.words[c])}" aria-label="Listen">🔊</button>`:""}</div>`).join("")}</div><div class="card" style="padding:8px 12px">${UNITS[u].s.map(s=>`<div class="row" style="padding:7px 0"><div class="grow"><b>${wordTaps(C.sents[s],S.course)}</b><br><span class="muted">${esc(C.sgloss[s])}</span></div>${canSpeak(S.course)?`<button class="spk" style="width:36px;height:36px;font-size:16px" data-act="speak" data-t="${esc(C.sents[s])}" aria-label="Listen">🔊</button>`:""}</div>`).join("")}</div><p class="muted" style="font-size:12px;text-align:center">Tap any word to hear it.</p><button class="btn ghost" data-act="modal-close">Close</button>`;render()},
  speak(d){speak(d.t,d.k||(L?L.K:G?G.K:S.course))},
+ "speak-slow"(d){speak(d.t,d.k||(L?L.K:G?G.K:S.course),true)},
  opt(d){if(L.fb)return;L.sel=+d.i;SFX.tap();render();const e=exCurrent();if(e.type==="e2t"||e.type==="listen")speak(course(L.K).words[e.opts[L.sel]],L.K)},
  bank(d){if(L.fb)return;const i=+d.i;if(L.picked.includes(i))return;L.picked.push(i);SFX.tap();render();const e=exCurrent();if(e.type==="buildT")speak(e.bank[i],L.K)},
  unpick(d){if(L.fb)return;L.picked.splice(+d.i,1);render()},
@@ -1438,7 +1449,7 @@ function afterScreens(){if(S.leagueMsg){SCREEN={type:"league"}}}
 
 /* ---- event wiring ---- */
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;if(el.dataset.act==="modal-bg"&&e.target!==el)return;const fn=A[el.dataset.act];if(fn){e.preventDefault();fn(el.dataset)}});
-document.addEventListener("change",e=>{const el=e.target.closest("[data-chg]");if(!el)return;const k=el.dataset.chg;if(k==="goal")S.goal=+el.value;if(k==="reminder")S.settings.reminder=el.value;if(k==="nick")S.nick=el.value.trim().slice(0,16)||"Warrior";if(k==="voice"){S.settings.voice=el.value;speak(course(S.course).words[0],S.course)}if(k==="sfxVol"){S.settings.sfxVol=+el.value;if(SND.out)SND.out.gain.value=sfxGain();SFX.ok()}save();render()});
+document.addEventListener("change",e=>{const el=e.target.closest("[data-chg]");if(!el)return;const k=el.dataset.chg;if(k==="goal")S.goal=+el.value;if(k==="reminder")S.settings.reminder=el.value;if(k==="nick")S.nick=el.value.trim().slice(0,16)||"Warrior";if(k==="voice"){S.settings.voice=el.value;speak(course(S.course).words[0],S.course)}if(k==="speed"){S.settings.speed=+el.value;speak(course(S.course).words[0],S.course,false)}if(k==="sfxVol"){S.settings.sfxVol=+el.value;if(SND.out)SND.out.gain.value=sfxGain();SFX.ok()}save();render()});
 document.addEventListener("keydown",e=>{
  if(L&&!MODAL){const e2=exCurrent();
   if(e.key==="Enter"){e.preventDefault();if(L.fb)cont();else if(canCheck())doCheck();return}
