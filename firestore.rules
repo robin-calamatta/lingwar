@@ -70,6 +70,16 @@ service cloud.firestore {
     }
 
     // Private progress backup.
+    // Word Quest co-op & versus: only the two players can see or change their battle
+    match /raids/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.a == me() || resource.data.b == me()));
+      allow create: if active() && request.resource.data.a == me() && request.resource.data.b is string
+                    && request.resource.data.b != me() && request.resource.data.status == "invite";
+      allow update: if active() && (resource.data.a == me() || resource.data.b == me())
+                    && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b;
+      allow delete: if isAdmin() || (signedIn() && (resource.data.a == me() || resource.data.b == me()));
+    }
+
     match /data/users/{uid}/{doc=**} {
       allow read: if signedIn() && me() == uid;
       allow write: if me() == uid && active();

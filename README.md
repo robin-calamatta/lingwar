@@ -63,21 +63,27 @@ What you can do there:
 
 The admin email is written into `firestore.rules`, so the server enforces it. To change it, edit both `firestore.rules` and the `ADMIN_EMAIL` line in `public/index.html`, then deploy.
 
-## Pronunciation audio
+## Pronunciation audio & the voice cast
 
-Every word and sentence can be tapped to hear it. The recordings in `public/audio/` are already made and included, so normally there's nothing to do.
+Every word and sentence has a recording in `public/audio/<language>/f/` (bright voice) and `.../m/` (deeper voice). The recordings are already made and included.
 
-They come from free, open-source **Coqui TTS** neural voice models that run on your own computer. There's no account, no API key and no cost. Maltese uses a model trained on real Maltese speakers from Mozilla Common Voice. The voices are listed in the app under *Settings → Audio credits*.
+The app turns those two voices into a cast of characters by changing pitch and speed as they play: 🦉 Luna, 🐿️ Pip (chipmunk-high and quick), 🐻 Bruno (deep, slow and grumpy), 🦊 Rocco, 🦥 Slomo and 🦩 Fifi. Players can pick a favourite under *Settings → Voice cast*.
+
+All the voices are free and open source, and are made on your own computer:
+- **Spanish:** Piper "Sharvard"
+- **German:** Piper "Thorsten emotional"
+- **French, Italian, Portuguese and English:** Kokoro
+- **Maltese:** a Coqui model trained on real Maltese speakers (Common Voice)
+
+Each clip is generated several ways. Whisper speech recognition then picks the take that most clearly says the right word.
 
 ### Regenerating after you add words
 ```powershell
-pip install "coqui-tts[codec,languages]" espeakng-loader soundfile numpy
-python scripts/generate-voices.py          # all languages, a few minutes
-python scripts/generate-voices.py mt fr    # or just some
+pip install sherpa-onnx espeakng-loader soundfile numpy num2words "coqui-tts[codec]"
+python scripts/voices/fetch-models.py          # once, about 1.2 GB, into scripts/voices/models (git-ignored)
+python scripts/voices/gen2.py es fr de it pt en mt
 ```
-German and English also need an `espeak-ng` program on PATH. Either install eSpeak NG, or copy `scripts/espeak-ng-shim.py` somewhere on PATH as `espeak-ng`.
-
-*Settings → Pronunciation voice*: **Best available** (the Lingwar recordings), **Phone's voice**, or **Lingwar recordings**.
+This takes about an hour for all seven languages on a normal PC. You can also do just one, e.g. `... gen2.py mt`.
 
 ## Guided tour
 

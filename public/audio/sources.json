@@ -1,39 +1,32 @@
 {
  "voices": {
   "es": {
-   "model": "tts_models/es/css10/vits",
-   "name": "CSS10 Spanish (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+   "name": "Sharvard Spanish voices (Piper)",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
   },
   "fr": {
-   "model": "tts_models/fr/css10/vits",
-   "name": "CSS10 French (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
-  },
-  "de": {
-   "model": "tts_models/de/thorsten/vits",
-   "name": "Thorsten German voice (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+   "name": "Kokoro voice Siwis",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
   },
   "it": {
-   "model": "tts_models/it/mai_female/vits",
-   "name": "M-AILABS Italian female (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+   "name": "Kokoro voices Sara & Nicola",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
   },
   "pt": {
-   "model": "tts_models/pt/cv/vits",
-   "name": "Common Voice Portuguese (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
-  },
-  "mt": {
-   "model": "tts_models/mt/cv/vits",
-   "name": "Common Voice Maltese (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+   "name": "Kokoro voices Dora & Alex (Brazil)",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
   },
   "en": {
-   "model": "tts_models/en/ljspeech/vits",
-   "name": "LJSpeech English (VITS)",
-   "source": "Coqui TTS (github.com/idiap/coqui-ai-TTS)"
+   "name": "Kokoro voices Heart & Michael",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
+  },
+  "de": {
+   "name": "Thorsten emotional voice (Piper)",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
+  },
+  "mt": {
+   "name": "Common Voice Maltese (Coqui VITS)",
+   "source": "Kokoro / Piper via sherpa-onnx; Maltese via Coqui TTS"
   }
  }
 }

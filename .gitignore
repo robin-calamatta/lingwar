@@ -1,3 +1,6 @@
 node_modules/
 .firebase/
+.firebaserc
 *.log
+scripts/voices/models/
+__pycache__/

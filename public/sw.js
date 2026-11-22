@@ -1,5 +1,5 @@
 // Lingwar service worker: install-to-home-screen, offline play, and automatic updates.
-const VERSION = "20261121-165126";
+const VERSION = "20261122-031242";
 const SHELL_CACHE = "lingwar-shell-" + VERSION;
 const RUNTIME = "lingwar-runtime-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./firebase-config.js", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
