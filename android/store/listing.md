@@ -54,7 +54,7 @@ Lingwar is a free, independent project. Feedback is very welcome!
 
 ## Contact details
 - Email: `robin.calamatta@gmail.com` *(shown publicly on the listing. You can use a separate address if you prefer.)*
-- Website: `https://YOUR-SITE.web.app`
+- Website: `https://lingwar.web.app`
 
 ## Graphics (in this folder)
 | Asset | File | Play requirement |

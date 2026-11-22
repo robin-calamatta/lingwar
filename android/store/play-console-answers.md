@@ -2,12 +2,10 @@
 
 Answers for every item under **Dashboard → Set up your app**, based on what the app actually does. Review each one: you're the one declaring them to Google.
 
-Replace `YOUR-SITE.web.app` with your Firebase address.
-
 ---
 
 ## Privacy policy
-`https://YOUR-SITE.web.app/privacy.html`
+`https://lingwar.web.app/privacy.html`
 
 ## App access
 **All or some functionality is restricted** → Add instructions:
@@ -42,7 +40,7 @@ Expected result: around **Everyone 10+ / PEGI 7**.
 - Is all user data encrypted in transit? **Yes**
 - Do you provide a way for users to request that their data is deleted? **Yes**
   - In-app: Me → Settings → Delete my account
-  - Web link (asked for under "Delete account URL"): `https://YOUR-SITE.web.app/delete-account.html`
+  - Web link (asked for under "Delete account URL"): `https://lingwar.web.app/delete-account.html`
 
 **Data types collected** (all *Collected*, **not Shared**. Firebase is a service provider acting for you, which Google doesn't count as sharing):
 

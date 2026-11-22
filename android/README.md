@@ -8,7 +8,7 @@ The Android app is a **Trusted Web Activity (TWA)**: a small native wrapper that
 
 You build it once on your PC with Google's **Bubblewrap** tool. Everything else (store graphics, listing text, privacy policy, deletion page and Play Console answers) is already in this folder.
 
-> Replace `YOUR-SITE.web.app` below with your real Firebase address, e.g. `lingwar-1a2b3.web.app`. Find it in the Firebase console under Hosting, or run `firebase hosting:sites:list`.
+> Your site: **https://lingwar.web.app**
 
 ---
 
@@ -21,9 +21,9 @@ cd D:\repos\lingwar-deploy
 firebase deploy
 ```
 Check that these open in your browser:
-- `https://YOUR-SITE.web.app/manifest.webmanifest`
-- `https://YOUR-SITE.web.app/privacy.html`
-- `https://YOUR-SITE.web.app/delete-account.html`
+- `https://lingwar.web.app/manifest.webmanifest`
+- `https://lingwar.web.app/privacy.html`
+- `https://lingwar.web.app/delete-account.html`
 
 ## 2. Install Bubblewrap (once)
 
@@ -39,7 +39,7 @@ Keep the Android project in its own folder, **outside** the website repo:
 ```powershell
 mkdir D:\repos\lingwar-android
 cd D:\repos\lingwar-android
-bubblewrap init --manifest=https://YOUR-SITE.web.app/manifest.webmanifest
+bubblewrap init --manifest=https://lingwar.web.app/manifest.webmanifest
 ```
 
 **First run only:** it asks to download a Java JDK and the Android SDK for you. Answer **Y** to both, and **y** to accept the Android licences. This takes a few minutes and about 1 GB.
@@ -48,7 +48,7 @@ Then it asks about the app. Most answers come pre-filled from your site, so pres
 
 | Question | Answer |
 |---|---|
-| Domain | `YOUR-SITE.web.app` |
+| Domain | `lingwar.web.app` |
 | URL path | `/` |
 | Application name | `Lingwar` |
 | Short name | `Lingwar` |
@@ -58,8 +58,8 @@ Then it asks about the app. Most answers come pre-filled from your site, so pres
 | Orientation | `portrait` |
 | Status bar colour | `#0F1226` |
 | Splash screen colour | `#0F1226` |
-| Icon URL | `https://YOUR-SITE.web.app/icon-512.png` |
-| Maskable icon URL | `https://YOUR-SITE.web.app/icon-maskable-512.png` |
+| Icon URL | `https://lingwar.web.app/icon-512.png` |
+| Maskable icon URL | `https://lingwar.web.app/icon-maskable-512.png` |
 | Monochrome icon URL | *(leave empty)* |
 | Include app shortcuts? | `Yes` |
 | Play Billing | `No` |
@@ -125,12 +125,12 @@ Android only hides the browser bar when your site proves it owns the app. Do thi
    firebase deploy
    ```
    The file now contains both your upload key and Google's signing key, so sideloaded test builds and Play installs both work.
-4. Check that `https://YOUR-SITE.web.app/.well-known/assetlinks.json` opens and shows the fingerprints.
+4. Check that `https://lingwar.web.app/.well-known/assetlinks.json` opens and shows the fingerprints.
 5. Uninstall and reinstall the app on your phone: the address bar is gone.
 
 ## 8. Allow Google sign-in from the app
 
-Firebase console → **Authentication → Settings → Authorized domains**: make sure `YOUR-SITE.web.app` and `YOUR-SITE.firebaseapp.com` are listed (they normally are already). Inside the Android app, "Continue with Google" uses a full-page redirect instead of a pop-up. That's handled automatically.
+Firebase console → **Authentication → Settings → Authorized domains**: make sure `lingwar.web.app` and `lingwar.firebaseapp.com` are listed (they normally are already). Inside the Android app, "Continue with Google" uses a full-page redirect instead of a pop-up. That's handled automatically.
 
 ## Updating later
 
