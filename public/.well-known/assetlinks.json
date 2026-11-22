@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.lingwar.app",
+        "sha256_cert_fingerprints": ["83:33:D1:72:D2:90:73:27:DD:41:4E:99:B3:2D:63:63:24:56:5E:13:0A:5B:FE:FE:DC:22:9D:23:D5:C9:CA:EF"]
+      }
+    }]
