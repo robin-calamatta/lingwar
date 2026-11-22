@@ -4,3 +4,5 @@ node_modules/
 *.log
 scripts/voices/models/
 __pycache__/
+*.keystore
+*.jks

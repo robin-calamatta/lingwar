@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="description" content="Learn languages. Battle your friends. Become the best.">
-<script>window.LW_FB=true;window.LW_AUDIO=true;window.APP_VERSION="20261122-031242";</script>
+<script>window.LW_FB=true;window.LW_AUDIO=true;window.APP_VERSION="20261122-032812";</script>
 <script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -411,12 +411,16 @@ main.enter>*:nth-child(2){animation-delay:.04s}main.enter>*:nth-child(3){animati
 <script type="module">
 const V="13.4.0",base=`https://www.gstatic.com/firebasejs/${V}/`;
 const fire=d=>window.dispatchEvent(new CustomEvent("lw-auth",{detail:d}));
+function inAndroidApp(){try{if(document.referrer.startsWith("android-app://"))sessionStorage.setItem("lw_twa","1");return sessionStorage.getItem("lw_twa")==="1"}catch(e){return false}}
+inAndroidApp();
 (async()=>{
  if(window.__LW_TEST)return;
  try{
   let cfg=window.FIREBASE_CONFIG;
   if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith("PASTE")){cfg=await fetch("/__/firebase/init.json").then(r=>r.ok?r.json():null).catch(()=>null)}
   if(!cfg||!cfg.apiKey){fire({configured:false});return}
+  // sign in through this site's own domain (works inside the Android app and with Chrome's storage partitioning)
+  if(/\.(web\.app|firebaseapp\.com)$/.test(location.hostname))cfg=Object.assign({},cfg,{authDomain:location.hostname});
   const [{initializeApp},A,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=initializeApp(cfg),auth=A.getAuth(app);
   let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
@@ -427,7 +431,7 @@ const fire=d=>window.dispatchEvent(new CustomEvent("lw-auth",{detail:d}));
   const db={doc:p=>mkDoc(F.doc(fs,p)),collection:p=>mkCol(F.collection(fs,p),[])};
   const user={id:async()=>auth.currentUser?auth.currentUser.uid:null,can:async()=>true,isOwner:async()=>false,canEdit:async()=>false,profiles:async()=>({})};
   window.claude={use:async n=>!auth.currentUser?null:n==="db"?db:n==="user"?user:null};
-  window.LWAUTH={signUp:async(e,p)=>{const c=await A.createUserWithEmailAndPassword(auth,e,p);try{await A.sendEmailVerification(c.user)}catch(x){}return c},verified:()=>!!(auth.currentUser&&auth.currentUser.emailVerified),sendVerify:()=>A.sendEmailVerification(auth.currentUser),refresh:async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true)},logIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),logOut:()=>A.signOut(auth),reset:e=>A.sendPasswordResetEmail(auth,e),email:()=>auth.currentUser&&auth.currentUser.email||""};
+  window.LWAUTH={signUp:async(e,p)=>{const c=await A.createUserWithEmailAndPassword(auth,e,p);try{await A.sendEmailVerification(c.user)}catch(x){}return c},verified:()=>!!(auth.currentUser&&auth.currentUser.emailVerified),sendVerify:()=>A.sendEmailVerification(auth.currentUser),refresh:async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true)},logIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),google:()=>{const p=new A.GoogleAuthProvider();if(inAndroidApp())return A.signInWithRedirect(auth,p);return A.signInWithPopup(auth,p).catch(e=>{if(/popup|operation-not-supported|web-storage/.test(e.code||""))return A.signInWithRedirect(auth,p);throw e})},deleteMe:()=>auth.currentUser?auth.currentUser.delete():Promise.resolve(),logOut:()=>A.signOut(auth),reset:e=>A.sendPasswordResetEmail(auth,e),email:()=>auth.currentUser&&auth.currentUser.email||""};
   A.onAuthStateChanged(auth,u=>fire({configured:true,uid:u?u.uid:null}));
  }catch(err){console.error("Firebase failed to load",err);fire({configured:false,error:String(err)})}
 })();
@@ -1209,6 +1213,8 @@ function viewMe(){
   <div class="set"><span>Effects volume</span><input type="range" min="0" max="100" step="5" value="${S.settings.sfxVol!=null?S.settings.sfxVol:55}" data-chg="sfxVol" style="width:140px;accent-color:#FF5A3C" aria-label="Effects volume"></div>
   <div class="set"><span>Sound effects</span><button class="toggle ${S.settings.sound?"on":""}" data-act="toggle-sound" aria-label="Sound"></button></div>
   <div class="set"><span>Daily reminder</span><input type="time" value="${S.settings.reminder}" data-chg="reminder"></div>
+  <div class="set"><span>Privacy policy</span><a class="btn sm ghost" href="privacy.html" target="_blank" rel="noopener">Read</a></div>
+  ${CLOUD.uid&&window.LWAUTH?`<div class="set"><span>Delete my account<br><small class="muted">Erases your profile, progress, friends and battles</small></span><button class="btn sm bad" data-act="delete-me">Delete</button></div>`:""}
   <div class="set"><span>Browser notifications</span><button class="toggle ${S.settings.browser?"on":""}" data-act="toggle-browser" aria-label="Browser notifications"></button></div>
   <div class="set"><span class="muted" style="font-size:13px">${CLOUD.uid?"☁️ Signed in · progress syncs to every device":"💾 Guest · saved on this device only"}</span><button class="btn sm bad" data-act="reset">Reset</button></div>
  </div>`;
@@ -2018,6 +2024,21 @@ const A={
   MODAL=null;ADM.on=true;adminSubscribe();render()},
  async "admin-resend"(){try{await LWAUTH.sendVerify();toast("📧","Sent","Check your inbox (and spam).")}catch(e){toast("⚠️","Couldn't send","Try again in a minute.")}},
  "admin-close"(){ADM.on=false;render()},
+ "delete-me"(){MODAL=`<div class="center">${sloth("sad",100)}<h2>Delete your account?</h2><p class="muted">This permanently erases your profile, username, progress, friends, battles and sign-in for <b>${esc(LWAUTH.email())}</b>. It can't be undone.</p><p style="font-size:14px">Type <b>DELETE</b> to confirm</p><input id="delconf" class="inp" style="min-height:0;height:48px;text-align:center" autocapitalize="characters" autocomplete="off"><div class="stack" style="margin-top:12px"><button class="btn bad" data-act="delete-me-go">Delete forever</button><button class="btn ghost" data-act="modal-close">Keep my account</button></div></div>`;render()},
+ async "delete-me-go"(){const v=($("#delconf")?.value||"").trim().toUpperCase();if(v!=="DELETE"){toast("✋","Type DELETE","Type the word DELETE to confirm.");return}
+  MODAL=`<div class="center">${sloth("sad",90)}<h2>Deleting…</h2></div>`;render();
+  const db=CLOUD.db,id=CLOUD.uid,ops=[];
+  try{
+   if(S.handle)ops.push(db.doc("handles/"+S.handle).delete());
+   ops.push(db.doc("players/"+id).delete(),db.doc("data/users/"+id+"/progress").delete());
+   for(const [c,fs] of [["friendreqs",["a","b"]],["challenges",["from","to"]],["raids",["a","b"]]])for(const f of fs){try{const sn=await db.collection(c).where(f,"==",id).get();sn.docs.forEach(d=>ops.push(db.doc(c+"/"+d.id).delete()))}catch(e){}}
+   await Promise.allSettled(ops);
+   try{await db.doc("accounts/"+id).delete()}catch(e){}
+   let authGone=true;try{await LWAUTH.deleteMe()}catch(e){authGone=false}
+   try{localStorage.clear()}catch(e){}
+   if(!authGone){try{await LWAUTH.logOut()}catch(e){}alert("Your data has been deleted. To also remove your sign-in, log in once more and tap Delete my account again (Google asks for a fresh sign-in for this last step).")}
+   location.reload();
+  }catch(e){MODAL=null;render();toast("⚠️","Couldn't delete","Check your connection and try again.")}},
  "adm-f"(d){ADM.f=d.f;render()},
  "adm-toggle"(d){const a=ADM.accounts[d.id];if(!a)return;const dis=!a.disabled;
   qwrite(()=>CLOUD.db.doc("accounts/"+d.id).update({disabled:dis,disabledAt:Date.now()}));
@@ -2119,6 +2140,7 @@ Object.assign(A,{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="advin"){e.preventDefault();A["adv-cast"]()}});
 /* ---- event wiring ---- */
+setTimeout(()=>{try{const g=new URLSearchParams(location.search).get("go");if(g&&S&&S.onboarded&&!L&&!G){if(g==="quest")A.adventure();else if(g==="arcade")A.arcade()}}catch(e){}},600);
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;if(el.dataset.act==="modal-bg"&&e.target!==el)return;const fn=A[el.dataset.act];if(fn){e.preventDefault();fn(el.dataset)}});
 document.addEventListener("change",e=>{const el=e.target.closest("[data-chg]");if(!el)return;const k=el.dataset.chg;if(k==="goal")S.goal=+el.value;if(k==="reminder")S.settings.reminder=el.value;if(k==="nick")S.nick=el.value.trim().slice(0,16)||"Warrior";if(k==="voice"){S.settings.voice=el.value;speak(course(S.course).words[0],S.course)}if(k==="cast"){S.settings.cast=el.value;CUR_WHO=null;const w=castPool()[0];speak(course(S.course).words[0],S.course,false,w);setTimeout(()=>whoCheer(w),300)}if(k==="speed"){S.settings.speed=+el.value;speak(course(S.course).words[0],S.course,false)}if(k==="sfxVol"){S.settings.sfxVol=+el.value;if(SND.out)SND.out.gain.value=sfxGain();SFX.ok()}save();render()});
 document.addEventListener("keydown",e=>{

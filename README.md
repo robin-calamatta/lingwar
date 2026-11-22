@@ -99,3 +99,9 @@ On the Spark plan you can never be charged. If a limit is reached, that feature 
 ## Good to know
 - **Notifications:** they appear on the phone while the app is open or was used recently, provided it's installed and notifications are allowed. Notifications that wake a closed phone need a server (Cloud Functions, paid plan only). That's a job for the native app later.
 - **Guest mode:** people can play without an account, saved on that device only, and create an account later to sync and add friends.
+
+## Android app (Google Play)
+
+Lingwar ships to Google Play as a Trusted Web Activity that wraps this site, so web deploys update the Android app automatically. Step-by-step guide, store graphics and every Play Console answer: [`android/README.md`](android/README.md).
+
+Public pages Google Play needs: `privacy.html` and `delete-account.html`. Users can also delete their account in the app under Me → Settings.

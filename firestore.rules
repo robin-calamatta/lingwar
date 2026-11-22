@@ -25,7 +25,9 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (me() == uid && active() && onlyChanges(['email','lastSeen','handle','display','created'])
             && (!('created' in resource.data) || request.resource.data.created == resource.data.created));
-      allow delete: if isAdmin();
+      // users may delete their own account (Google Play rule), but a blocked account can't erase its block
+      allow delete: if isAdmin() || (signedIn() && me() == uid && resource.data.get('disabled', false) == false
+                                     && resource.data.get('deleted', false) == false);
     }
 
     // Public player cards (league, search, friends).
@@ -66,7 +68,7 @@ service cloud.firestore {
         && request.resource.data.toScore == null;
       allow update: if active() && resource.data.to == me() && resource.data.done == false
         && onlyChanges(['toScore','done']) && request.resource.data.done == true;
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && (resource.data.from == me() || resource.data.to == me()));
     }
 
     // Private progress backup.
